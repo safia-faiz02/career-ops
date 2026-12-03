@@ -1,4 +1,5 @@
 # Career-Ops — Canonical States
+# Grad-school fork: shortlisted=Evaluated, contacted=Speculative, admitted=Offer, funded=Hired.
 # Source of truth for career-ops (writer) and dashboard (reader).
 # Both systems MUST use these exact states.
 #
@@ -16,13 +17,13 @@
 states:
   - id: evaluated
     label: Evaluated
-    aliases: [evaluada, condicional, hold, evaluar, verificar, değerlendirildi, degerlendirildi, 已评估, 已評估]
+    aliases: [evaluada, condicional, hold, evaluar, verificar, değerlendirildi, degerlendirildi, 已评估, 已評估, shortlisted]
     description: Offer evaluated with report, pending decision
     dashboard_group: evaluated
 
   - id: speculative
     label: Speculative
-    aliases: [spec, gambit]
+    aliases: [spec, gambit, contacted, "professor contacted", professor_contacted]
     description: Create-a-role pitch in flight (no posting); pre-response
     dashboard_group: speculative
 
@@ -52,7 +53,7 @@ states:
 
   - id: offer
     label: Offer
-    aliases: [oferta, teklif, 录用, 錄用]
+    aliases: [oferta, teklif, 录用, 錄用, admitted]
     description: Offer received
     dashboard_group: offer
     terminal: true
@@ -80,7 +81,7 @@ states:
 
   - id: hired
     label: Hired
-    aliases: [contratado, contratada, hired, accepted, accept, "kabul edildi", kabul_edildi, "işe alındı", "ise alindi", "işe alindi", 已入职, 已入職]
+    aliases: [contratado, contratada, hired, accepted, accept, "kabul edildi", kabul_edildi, "işe alındı", "ise alindi", "işe alindi", 已入职, 已入職, funded]
     description: Offer accepted, job landed!
     dashboard_group: hired
     terminal: true

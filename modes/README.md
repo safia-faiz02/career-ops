@@ -30,6 +30,9 @@ table in `AGENTS.md` (mirrored in `CLAUDE.md`).
 | `latex-tex.md` | `latex-tex` | Tailor your own hand-maintained `.tex` CV in place (opt-in) |
 | `text.md` | `text` | Tailored markdown CV (no PDF) |
 | `cover.md` | `cover` | Cover letter generator |
+| `program.md` | `program` | Score a funded MS program, scholarship or lab (grad fork) |
+| `sop.md` | `sop` | Statement of purpose draft (grad fork) |
+| `professor.md` | `professor` | Professor cold email draft (grad fork) |
 | `email.md` | `email` | Application email drafts (draft-only) |
 | `proposal.md` | `proposal` | Job/Upwork proposal drafts as markdown files (draft-only; never submits) |
 | `contacto.md` | `contacto` | LinkedIn outreach messages |

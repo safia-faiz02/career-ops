@@ -105,6 +105,18 @@ eq(
   addDays(parseDate('2026-07-02'), DEFAULT_CADENCE.responded_subsequent),
 );
 
+// Speculative (a professor cold email in the grad fork) is chased on the applied cadence.
+eq(
+  'speculative, no prior follow-up uses applied_first',
+  computeNextFollowupDate('speculative', APP, null, 0),
+  computeNextFollowupDate('applied', APP, null, 0),
+);
+eq(
+  'speculative goes cold after applied_max_followups',
+  computeNextFollowupDate('speculative', APP, '2026-07-02', DEFAULT_CADENCE.applied_max_followups),
+  null,
+);
+
 // The initial next-date must not land after the overdue threshold, otherwise a row can be
 // flagged "overdue" (daysSinceApp >= responded_subsequent) while its own next-follow-up
 // date is still in the future, which is impossible for a date meant to trigger "overdue".

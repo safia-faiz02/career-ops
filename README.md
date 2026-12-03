@@ -344,6 +344,9 @@ All of them share one router, `.agents/skills/career-ops/SKILL.md`, and the same
 | [`latex`](modes/latex.md) | Export the CV as LaTeX/Overleaf `.tex` |
 | [`latex-tex`](modes/latex-tex.md) | Tailor your own `resume.tex` in place (opt-in; `cv.md` stays the default) |
 | [`cover`](modes/cover.md) | Cover letter, from a pasted JD or an evaluated report (`cover {slug}`) |
+| [`program`](modes/program.md) | Score a fully funded MS program, scholarship or lab: gates, 1-5 score, report, tracker row |
+| [`sop`](modes/sop.md) | Statement of purpose for a scored program (draft, fact-checked, you approve) |
+| [`professor`](modes/professor.md) | Cold email to a professor tied to their recent papers (draft only; never sends) |
 | [`email`](modes/email.md) | Formal application email draft. Draft-only: never sends, submits or clicks |
 | [`proposal`](modes/proposal.md) | Job/Upwork proposal as markdown. Draft-only: never submits |
 | [`contacto`](modes/contacto.md) | Find the hiring manager, recruiter or a peer, and draft a LinkedIn message |

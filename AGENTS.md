@@ -196,6 +196,9 @@ language:
 | Wants to update the system | `update` |
 | Wants to queue a request for later / check the inbox between sessions | `agent-inbox` |
 | Wants to add a finished project, paper, or role to the CV | `add`: confirm-before-write |
+| Wants a funded MS program, scholarship or lab scored | `program` |
+| Wants a statement of purpose for a program | `sop`: draft, fact-checked |
+| Wants a cold email to a professor | `professor`: draft only; never sends |
 
 ## Ethical Use -- CRITICAL
 
