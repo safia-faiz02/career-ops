@@ -350,7 +350,7 @@ test('the onboarding steps call the writer and build the finish from doctor', ()
   assert.match(steps23, /node onboard-write\.mjs --answers/);
   assert.match(steps23, /do not edit `portals\.yml`[^.]*afterward/i);
   assert.match(steps23, /rerun with `--force --only/);
-  assert.match(first.split('#### Step 2')[1].split('#### Step 3')[0], /salary target range and its currency/i);
+  assert.match(first.split('#### Step 2')[1].split('#### Step 3')[0], /stipend target range and its currency/i);
   const step6 = first.split('#### Step 6')[1];
   assert.match(step6, /node doctor\.mjs/);
   assert.match(step6, /only[^.]*fail/i);

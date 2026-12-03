@@ -135,7 +135,7 @@ Generate a 3-4 sentence email:
 
 Reuse the contacto framework: 3 sentences, 300 character max.
 - Hook specific to company → proof point → soft ask
-- Suggest the user run `/career-ops contacto {company}` to find the right person first
+- Suggest finding the right person first: the admissions office, the program coordinator, or the professor (`/career-ops professor` drafts a professor email)
 
 ### Second Follow-up (followupCount == 1)
 
@@ -151,7 +151,7 @@ The cadence script marks only `Applied` rows cold, once they reach the cap in th
 For a cold row, do NOT generate another follow-up. Instead suggest:
 > "This application has had {N} follow-ups with no response. Consider:
 > - Updating status to `Discarded` if the role seems filled
-> - Trying a different contact via `/career-ops contacto`
+> - Trying a different contact (program coordinator, or another professor via `/career-ops professor`)
 > - Keeping in `Applied` status but deprioritizing"
 
 ### Company history context (optional)
@@ -165,7 +165,7 @@ For each draft, show:
 ```
 ## Follow-up: {Company} — {Role} (#{num})
 
-**To:** {email or "No contact found — run `/career-ops contacto` first"}
+**To:** {email or "No contact found — find the program coordinator or professor first"}
 **Subject:** {subject line}
 **Days since application:** {N}
 **Follow-ups sent:** {N}

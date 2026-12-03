@@ -36,6 +36,27 @@ candidate:
   # Optional framing for the CV photo: rounded (default), circle, or square.
   photo_style: rounded
 
+# ── Grad school (MS applications) ─────────────────────────────────────────
+#
+# Read by the `program`, `sop` and `professor` modes. Fill it during
+# onboarding. CGPA, scale and courses come from your transcript: drop it in
+# documents/diplomas/ and run `/career-ops intake`, which proposes values and
+# writes only what you confirm. Leave a field out rather than guess it.
+#
+# grad:
+#   degree_target: "MS (thesis)"        # MS by research, thesis-track MS, ...
+#   field: "Machine Learning"
+#   research_interests: ["robot learning", "graph neural networks"]
+#   nationality: "XX"                   # ISO code of citizenship; eligibility gate
+#   cgpa: 3.4
+#   cgpa_scale: 4.0
+#   min_passing_grade: 2.0              # same scale; German grade conversion
+#   key_courses: ["Linear Algebra (A)", "Machine Learning (A-)"]
+#   tests: { IELTS: 7.0 }               # taken tests only; GRE, TOEFL, ...
+#   target_countries: ["Germany", "Canada"]
+#   intake: "Fall 2027"
+#   funding_required: full              # full = tuition + living stipend
+
 target_roles:
   # Your North Star roles — what you're optimizing for
   primary:

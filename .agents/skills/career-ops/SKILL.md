@@ -3,7 +3,7 @@ name: career-ops
 description: "Open-source AI job search agent -- evaluate offers, generate CVs, scan portals, track applications. Use when the user pastes a job URL or JD, asks to scan portals, generate a CV/PDF, track applications, prepare for interviews, draft outreach/emails, or run any career-ops mode."
 arguments: mode
 user-invocable: true
-argument-hint: "[scan | discover | deep | pdf | ats | text | latex | latex-tex | cover | email | proposal | add | expand | eu-swe | oferta | ofertas | apply | capture | triage | batch | tracker | agent-inbox | pipeline | contacto | gambit | training | project | ideas | interview-prep | interview | master-profile | intake | retro | interview/plan | interview/practice | interview/debrief | interview-redflag | patterns | calibrate | offer-prep | titles | upskill | followup | reply-watch | outcome | update | program | sop | professor]"
+argument-hint: "[deep | pdf | text | latex | latex-tex | email | add | expand | oferta | apply | capture | triage | tracker | agent-inbox | pipeline | training | project | ideas | interview-prep | interview | master-profile | intake | retro | interview/plan | interview/practice | interview/debrief | followup | reply-watch | outcome | update | program | sop | professor]"
 license: MIT
 ---
 
@@ -59,26 +59,20 @@ Determine the mode from `$mode`:
 | (empty / no args) | `discovery` -- Show command menu |
 | JD text or URL (no sub-command) | **`auto-pipeline`** |
 | `oferta` | `oferta` |
-| `ofertas` | `ofertas` |
-| `contacto` | `contacto` |
-| `gambit` | `gambit` |
 | `deep` | `deep` |
 | `interview-prep` | `interview-prep` |
 | `interview` | `interview` |
 | `master-profile` | `master-profile` |
 | `intake` | `intake` |
 | `retro` | `retro` |
-| `eu-swe` | `regional/eu-swe` |
 | `interview/plan` | `interview/plan` |
 | `interview/practice` | `interview/practice` |
 | `interview/debrief` | `interview/debrief` |
 | `pdf` | `pdf` |
-| `ats` | `ats` |
 | `text` | `text` |
 | `latex` | `latex` |
 | `latex-tex` | `latex-tex` |
 | `email` | `email` |
-| `proposal` | `proposal` |
 | `add` | `add` |
 | `expand` | `expand` |
 | `training` | `training` |
@@ -90,24 +84,16 @@ Determine the mode from `$mode`:
 | `pipeline` | `pipeline` |
 | `capture` | `capture` |
 | `apply` | `apply` |
-| `scan` | `scan` |
-| `discover` | `discover` |
 | `triage` | `triage` |
-| `batch` | `batch` |
-| `patterns` | `patterns` |
-| `calibrate` | `calibrate` |
-| `offer-prep` | `offer-prep` |
-| `titles` | `titles` |
-| `upskill` | `upskill` |
 | `followup` | `followup` |
 | `reply-watch` | `reply-watch` |
 | `outcome` | `outcome` |
-| `interview-redflag` | `interview-redflag` |
 | `update` | `update` |
-| `cover` | `cover` |
 | `program` | `program` |
 | `sop` | `sop` |
 | `professor` | `professor` |
+
+**Grad-school fork — program pages first:** If `$mode` is not a known sub-command AND is a university program, scholarship or lab page (text or URL: "MS", "Master", "scholarship", "fellowship", "admission", "application deadline", "stipend", "tuition", a university or funder domain), execute `program`, not `auto-pipeline`.
 
 **Auto-pipeline detection:** If `$mode` is not a known sub-command AND contains JD text (keywords: "responsibilities", "requirements", "qualifications", "about the role", "we're looking for", company name + role) or a URL to a JD, execute `auto-pipeline`.
 
@@ -134,7 +120,7 @@ Inject this directive after loading the mode instructions and before producing a
 
 Hosts that title sessions automatically name them after the invocation, so every evaluation ends up called something like "Career ops LinkedIn job", and a scan keeps its opening title however far it gets. Rename the current session after the posting it handles, and let the title show where a scan or an evaluation has got to.
 
-- **Scope:** progress titles for a scan (`scan`, then `pipeline` on what it found) and for a single evaluation (`auto-pipeline`, `oferta`, a single-URL `pipeline`), as set out below. The other single-posting modes, `pdf`, `apply`, `contacto` and `interview-prep`, rename once to plain `{Role}, {Company}` when they have identified their posting from a JD or report. Skip `batch`, `ofertas`, a `pipeline` run on 2+ URLs that did not follow a scan, and every headless or subagent worker (`-p`, `exec`, subagent): a worker never renames anything; only an interactive session does, and only its own (see **Whose session**). A delegated `scan`, `pipeline` or `apply` hands its counts, or its role and employer, back to the parent for this (see the subagent section under Context Loading).
+- **Scope:** progress titles for a scan (`scan`, then `pipeline` on what it found) and for a single evaluation (`auto-pipeline`, `oferta`, a single-URL `pipeline`), as set out below. The other single-posting modes, `pdf`, `apply`, `interview-prep`, `program`, `sop` and `professor`, rename once to plain `{Role}, {Company}` when they have identified their posting from a JD or report. Skip `batch`, `ofertas`, a `pipeline` run on 2+ URLs that did not follow a scan, and every headless or subagent worker (`-p`, `exec`, subagent): a worker never renames anything; only an interactive session does, and only its own (see **Whose session**). A delegated `scan`, `pipeline` or `apply` hands its counts, or its role and employer, back to the parent for this (see the subagent section under Context Loading).
 - **Whose session:** rename only your own session (`self`, or the host's equivalent), never another session by its id. A session the user can open and talk to counts as interactive even when another session started it, so it titles itself from its own run, and the session that started it leaves that title alone. A subagent or a headless run (`-p`, `exec`) has no session of its own: it returns its values to the session that runs it, as described here.
 - **Single evaluation** (`auto-pipeline`, `oferta`, a single-URL `pipeline`): start as `Career-ops eval (fetching)` while the JD is read. Once the role and employer are known, switch to `{Role}, {Company} (evaluating)`, then `{Role}, {Company} (CV)` if a CV is generated, and end on plain `{Role}, {Company}`. If a gate stops the run (dead posting, blacklist hit, dealbreaker, agency question), end on `{Role}, {Company} (on hold)` until the user answers, or on `Career-ops eval (on hold)` when the role and employer are not known yet.
 - **Scan** (`scan`, then `pipeline` on what it found): start as `Career-ops scan (scanning)` before running the scanner and the search queries. Once candidates are in hand, add a counter of `{remaining}/{found}` and name the stage beside it: `Career-ops scan (checking, 5/15)`, `Career-ops scan (evaluating, 3/15)`. `checking` covers deduplication, liveness, the title and location filters and the pre-screen; `evaluating` starts with the first full evaluation. While 2 or more postings remain, this title stands in for the per-posting titles `auto-pipeline` and `oferta` would set.
@@ -160,7 +146,7 @@ Concrete equivalents for Codex prompt-driven sessions:
 
 ```text
 /career-ops {JD}           ↔ "Evaluate this JD with career-ops auto-pipeline: {JD or URL}"
-/career-ops scan           ↔ "Run the career-ops scan mode and summarize new matches."
+/career-ops program        ↔ "Run the career-ops program mode for this program page: {URL}"
 /career-ops pipeline       ↔ "Run the career-ops pipeline mode for data/pipeline.md."
 /career-ops pdf            ↔ "Run the career-ops pdf mode for the latest evaluated role."
 /career-ops email          ↔ "Run the career-ops email mode for the latest evaluated role."
@@ -176,28 +162,20 @@ Available commands:
   /career-ops {JD}      → AUTO-PIPELINE: evaluate + report + PDF + tracker (paste text or URL)
   /career-ops pipeline  → Process pending URLs from inbox (data/pipeline.md)
   /career-ops oferta    → Evaluation only: blocks A-G always, Block H at or above 4.5 (no auto PDF)
-  /career-ops ofertas   → Compare and rank multiple offers
-  /career-ops contacto  → LinkedIn power move: find contacts + draft message
-  /career-ops gambit {company} → CREATE-A-ROLE: research + role thesis + CV + cover letter + pitch package
   /career-ops deep      → Deep research prompt about company
   /career-ops interview-prep → Generate company-specific interview prep doc
   /career-ops interview    → Interactive profile/CV onboarding interview
   /career-ops master-profile → Import, review, and validate your Master Career Profile
   /career-ops intake    → Build or enrich your profile from documents/ (master CV, LinkedIn export; nothing written without confirm)
   /career-ops retro     → Save the proposals, then apply only accepted ids to the rule files
-  /career-ops eu-swe    → Calibrate a European SWE application before CV/apply/interview
   /career-ops interview/plan → Time-blocked prep plan for an upcoming interview
   /career-ops interview/practice → Practice interview, one question at a time with feedback
   /career-ops interview/debrief → Post-interview debrief: close gaps, predict next round
-  /career-ops interview-redflag → Analyze employer warning signs before joining a company
   /career-ops pdf       → PDF only, ATS-optimized CV
-  /career-ops ats       → ATS-friendliness check of a generated CV (score + fixable issues)
   /career-ops text      → Tailored markdown CV (mirrors cv.md, no PDF)
   /career-ops latex     → Export CV as LaTeX/Overleaf .tex
   /career-ops latex-tex → Tailor your own resume.tex in place (opt-in; cv.md stays default)
-  /career-ops cover     → Cover letter: standalone JD paste or /career-ops cover {slug}
   /career-ops email     → Formal application email draft (draft-only; never sends, submits, or clicks)
-  /career-ops proposal  → Draft a job/Upwork proposal as markdown (draft-only; never submits)
   /career-ops add       → Add a project/paper/role to your CV (fetch + preview + confirm)
   /career-ops expand    → Auto-discover and add missing competencies from profile links
   /career-ops training  → Evaluate course/cert against North Star
@@ -206,16 +184,8 @@ Available commands:
   /career-ops tracker   → Application status overview
   /career-ops agent-inbox → Queue/drain requests for the next session (data/agent-inbox.md)
   /career-ops apply     → Live application assistant (Playwright from this checkout, does not submit)
-  /career-ops scan      → Scan portals and discover new offers
-  /career-ops discover  → Resolve a company list to scannable ATS boards + append to portals.yml (zero-token)
   /career-ops capture   → Record a posting in the inbox, no evaluation (URL + optional JD text)
   /career-ops triage    → Fast first-pass go/no-go score from modes/_brief.md (writes no files)
-  /career-ops batch     → Batch processing with parallel workers
-  /career-ops patterns  → Analyze rejection patterns and improve targeting
-  /career-ops calibrate → Check whether evaluation scores predict your real outcomes (advisory only)
-  /career-ops offer-prep → Read a received offer/contract with the candidate: clause walk + lawyer questions (not legal advice)
-  /career-ops titles    → Suggest adjacent job titles from your CV to broaden the search
-  /career-ops upskill   → Aggregate skill-gap analysis from your evaluated reports
   /career-ops followup  → Follow-up cadence tracker: flag overdue, generate drafts
   /career-ops reply-watch → Classify employer replies and suggest tracker updates
   /career-ops outcome   → Record application outcome & archive artifacts
@@ -246,15 +216,13 @@ Resolve `language.modes_dir` before applying the path shorthand below. With no s
 
 Read the resolved shared context (default `modes/_shared.md`) + `modes/_profile.md` (if exists) + `modes/_custom.md` (if exists) + the resolved selected mode file (default `modes/{mode}.md`). For an A-F evaluation, that selected file is the primary directory's evaluation mode; do not also load an evaluation file from a secondary directory.
 
-Applies to: `auto-pipeline`, `oferta`, `ofertas`, `pdf`, `text`, `contacto`, `gambit`, `apply`, `pipeline`, `scan`, `batch`
-
-Run `gambit` here, in the interactive session, never in a worker, even though its research is heavy: its Step 3 checkpoint shows the candidate the role theses and waits for their choice before any document is generated, and a worker cannot ask the candidate anything.
+Applies to: `auto-pipeline`, `oferta`, `pdf`, `text`, `apply`, `pipeline`
 
 ### Standalone modes with profile and custom context
 
 Read `modes/_profile.md` (if exists) + `modes/_custom.md` (if exists) + `modes/{mode}.md`
 
-Applies to: `tracker`, `agent-inbox`, `deep`, `interview-prep`, `interview`, `master-profile`, `regional/eu-swe`, `interview/plan`, `interview/practice`, `interview/debrief`, `latex`, `latex-tex`, `training`, `project`, `ideas`, `patterns`, `titles`, `upskill`, `followup`, `reply-watch`, `outcome`, `cover`, `email`, `proposal`, `add`, `offer-prep`, `discover`, `intake`, `ats`, `calibrate`, `retro`, `expand`, `interview-redflag`, `update`, `program`, `sop`, `professor`
+Applies to: `tracker`, `agent-inbox`, `deep`, `interview-prep`, `interview`, `master-profile`, `interview/plan`, `interview/practice`, `interview/debrief`, `latex`, `latex-tex`, `training`, `project`, `ideas`, `followup`, `reply-watch`, `outcome`, `email`, `add`, `intake`, `retro`, `expand`, `update`, `program`, `sop`, `professor`
 
 ### Modes that load only their mode file
 

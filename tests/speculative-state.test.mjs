@@ -34,10 +34,3 @@ if (rank('evaluated') < rank('speculative') && rank('speculative') < rank('appli
 } else {
   fail(`dedup-tracker.mjs ranks: evaluated=${rank('evaluated')} speculative=${rank('speculative')} applied=${rank('applied')}`);
 }
-
-const gambit = read('modes/gambit.md');
-if (gambit.includes('`**URL:** N/A (no posting)`') && gambit.includes('| `send` | `Evaluated` |')) {
-  pass('gambit keeps research links out of the URL header and records Speculative only once sent');
-} else {
-  fail('gambit.md lost the no-posting URL header or the send → Evaluated mapping');
-}

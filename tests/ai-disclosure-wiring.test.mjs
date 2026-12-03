@@ -10,7 +10,7 @@ const profile = read('config/profile.example.yml');
 const template = read('modes/_custom.template.md');
 const coverTemplate = new URL('../templates/cover-letter-template.html', import.meta.url);
 const writing = read('modes/_writing.md');
-const modes = Object.fromEntries(['cover', 'email', 'apply'].map((mode) => [mode, read(`modes/${mode}.md`)]));
+const modes = Object.fromEntries(['email', 'apply'].map((mode) => [mode, read(`modes/${mode}.md`)]));
 
 test('the example profile documents a recognized, disabled disclosure', () => {
   assert.equal(load(profile).ai_disclosure, undefined);
@@ -30,8 +30,6 @@ test('the canonical modes invoke the shared policy before drafting and place the
     assert.match(content, /`modes\/_writing\.md` → \*\*AI-use disclosure\*\*/);
   }
   assert.match(writing, /tell the candidate what the\s+employer prohibits and stop preparing application material/);
-  assert.match(modes.cover, /\[Closing[^\n]*\][\s\S]*\[AI-use disclosure[^\n]*\][\s\S]*\[Language closing/);
-  assert.match(modes.cover, /"closing": "\{approved closing, including the AI-use note if approved\}"/);
   assert.match(modes.email, /`hr_application` and `cold_application`, include the optional note[\s\S]*the contact block and signature/);
   assert.match(modes.apply, /only to the close of an appropriate free-text\s+field[\s\S]*no field naturally fits or when the note cannot fit the confirmed limit/);
 });

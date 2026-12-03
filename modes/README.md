@@ -15,43 +15,28 @@ table in `AGENTS.md` (mirrored in `CLAUDE.md`).
 | File | Mode | Purpose |
 |---|---|---|
 | `oferta.md` | `oferta` | Full evaluation of a single offer: Blocks A-G, plus Block H (draft application answers) for high-scoring offers |
-| `ofertas.md` | `ofertas` | Multi-job comparison |
 | `auto-pipeline.md` | (paste a JD/URL) | Full automatic pipeline (evaluate + PDF + tracker) on a pasted JD/URL |
 | `pipeline.md` | `pipeline` | Process the URL inbox (`data/pipeline.md`) |
 | `capture.md` | `capture` | Record a posting in the inbox without evaluating it |
-| `scan.md` | `scan` | Portal scanner (job discovery) |
-| `discover.md` | `discover` | Resolve company names to scannable ATS boards for `portals.yml` |
 | `triage.md` | `triage` | Fast first-pass quick score before full evaluation |
-| `batch.md` | `batch` | Mass processing with headless workers |
 | `apply.md` | `apply` | Live application assistant (form filling; never submits) |
 | `pdf.md` | `pdf` | ATS-optimized PDF generation |
-| `ats.md` | `ats` | ATS-friendliness check of a generated CV (parseability score + issues) |
 | `latex.md` | `latex` | LaTeX/Overleaf CV export |
 | `latex-tex.md` | `latex-tex` | Tailor your own hand-maintained `.tex` CV in place (opt-in) |
 | `text.md` | `text` | Tailored markdown CV (no PDF) |
-| `cover.md` | `cover` | Cover letter generator |
 | `program.md` | `program` | Score a funded MS program, scholarship or lab (grad fork) |
 | `sop.md` | `sop` | Statement of purpose draft (grad fork) |
 | `professor.md` | `professor` | Professor cold email draft (grad fork) |
 | `email.md` | `email` | Application email drafts (draft-only) |
-| `proposal.md` | `proposal` | Job/Upwork proposal drafts as markdown files (draft-only; never submits) |
-| `contacto.md` | `contacto` | LinkedIn outreach messages |
 | `deep.md` | `deep` | Deep company-research prompt |
-| `gambit.md` | `gambit` | Create-a-role pitch for a role the company has not posted (records `Speculative`) |
 | `interview.md` | `interview` | Interactive profile & CV onboarding |
 | `master-profile.md` | `master-profile` | Source-backed Master Career Profile import and review |
 | `intake.md` | `intake` | Build or enrich the profile from documents in `documents/` (confirm-before-write) |
 | `interview-prep.md` | `interview-prep` | Company-specific interview intelligence |
-| `interview-redflag.md` | `interview-redflag` | Company red-flag detector |
-| `offer-prep.md` | `offer-prep` | Contract reading companion (offer stage) |
 | `followup.md` | `followup` | Follow-up cadence tracker |
 | `reply-watch.md` | `reply-watch` | Classify employer replies, reconcile tracker |
 | `outcome.md` | `outcome` | Record application outcome & archive artifacts |
 | `tracker.md` | `tracker` | Applications tracker overview |
-| `patterns.md` | `patterns` | Rejection pattern detector |
-| `calibrate.md` | `calibrate` | Advisory report: do your evaluation scores predict your real outcomes? Reads `/outcome` data; never changes scoring |
-| `titles.md` | `titles` | Adjacent job-title suggestions |
-| `upskill.md` | `upskill` | Skill-gap analysis across the evaluated pipeline |
 | `training.md` | `training` | Training & course evaluation |
 | `project.md` | `project` | Portfolio project evaluation |
 | `ideas.md` | `ideas` | Project & certification ideas from a JD's skill gaps |

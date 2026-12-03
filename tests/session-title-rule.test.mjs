@@ -43,7 +43,7 @@ const bullet = (name) => section.match(new RegExp(`^- \\*\\*${name}\\*\\*.*(?:\\
 
 const scopeLine = section.match(/^- \*\*Scope:\*\* (.*)$/m)?.[1] ?? '';
 const [inScope, outOfScope] = scopeLine.split('Skip');
-for (const mode of ['auto-pipeline', 'oferta', 'pdf', 'apply', 'contacto', 'interview-prep', 'scan', 'pipeline']) {
+for (const mode of ['auto-pipeline', 'oferta', 'pdf', 'apply', 'interview-prep', 'program', 'sop', 'professor', 'pipeline']) {
   check(`\`${mode}\` is in scope`, (inScope ?? '').includes(`\`${mode}\``));
 }
 for (const mode of ['batch', 'ofertas']) {
@@ -114,13 +114,7 @@ check('delegated `scan` and `pipeline` workers return their counts to the parent
     && /A `scan` worker also returns the URLs of the postings still counted/.test(delegated)
     && /put the `found` and `remaining` definitions from \*\*Session Title\*\* in the worker prompt/.test(delegated));
 
-// A worker gets the mode file, not the router, so the count hand-back has to
-// be in the mode files too.
-const scanCounts = read('modes/scan.md').match(/^\*\*Session title counts:\*\*.*$/m)?.[0] ?? '';
-check('modes/scan.md ends its summary with the title counts and the counted URLs',
-  scanCounts.includes('end the summary with `Title counts: {remaining}/{found}` and the URLs of the postings still counted'));
-check('modes/scan.md defines `found` and `remaining` for a worker that never reads the router',
-  /`found` is every posting that passed the scanner's filters/.test(scanCounts) && /`remaining` is `found` less each one removed/.test(scanCounts));
+// modes/scan.md was removed in the grad-school fork; pipeline still returns the counts.
 const pipelineMode = read('modes/pipeline.md').split('## Session title')[1]?.split('\n## ')[0] ?? '';
 check('modes/pipeline.md keeps the scan counter and returns the title counts',
   pipelineMode.includes('**Session Title** rule') && pipelineMode.includes('`Title counts: {remaining}/{found}`')

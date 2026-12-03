@@ -2501,7 +2501,7 @@ console.log('\n5. Data contract validation');
 const systemFiles = [
   'CLAUDE.md', 'CODEX.md', 'OPENCODE.md', 'VERSION', 'DATA_CONTRACT.md', 'docs/CODEX.md',
   'modes/_shared.md', 'modes/_profile.template.md',
-  'modes/oferta.md', 'modes/pdf.md', 'modes/scan.md',
+  'modes/oferta.md', 'modes/pdf.md',
   'modes/heuristics/recruiter-side.md',
   'templates/states.yml', 'templates/cv-template.html',
   '.claude/skills/career-ops/SKILL.md',
@@ -3656,12 +3656,11 @@ if (pdfModule) {
 console.log('\n8. Mode file integrity');
 
 const expectedModes = [
-  '_shared.md', '_profile.template.md', 'oferta.md', 'pdf.md', 'scan.md',
-  'batch.md', 'apply.md', 'auto-pipeline.md', 'contacto.md', 'deep.md',
-  'ofertas.md', 'pipeline.md', 'project.md', 'tracker.md', 'training.md',
-  'interview.md', 'latex.md', 'latex-tex.md', 'email.md', 'add.md', 'titles.md',
-  'expand.md', 'discover.md', 'gambit.md',
-  'regional/eu-swe.md',
+  '_shared.md', '_profile.template.md', 'oferta.md', 'pdf.md',
+  'apply.md', 'auto-pipeline.md', 'deep.md',
+  'pipeline.md', 'project.md', 'tracker.md', 'training.md',
+  'interview.md', 'latex.md', 'latex-tex.md', 'email.md', 'add.md',
+  'expand.md', 'program.md', 'sop.md', 'professor.md',
 ];
 
 for (const mode of expectedModes) {
@@ -3726,17 +3725,17 @@ if (shared.includes('_profile.md')) {
     fail(`modes still reference _shared.md for writing sections (should be _writing.md): ${stale.join(', ')}`);
   }
 
-  // #2006 — cover.md and email.md produce candidate-facing prose, so they load
+  // #2006 — email.md produces candidate-facing prose, so it loads
   // the shared module rather than carrying a thinner local standard. A mode
   // that DELEGATES part of its wording rules to _writing.md and then loses the
   // read directive silently drops those rules: the delegating prose stays,
   // pointing at a file nobody opens. Assert the read, not just the mention.
   //
   // Two shapes count as a read directive, because both are used in modes/:
-  // inline ("Read `modes/_writing.md` — …", cover.md) and a bullet inside a
+  // inline ("Read `modes/_writing.md` — …") and a bullet inside a
   // "Read:" list (email.md). Matching only the inline form would have called
   // email.md non-compliant while it reads the file perfectly well.
-  const WRITING_CONSUMERS = ['modes/cover.md', 'modes/email.md'];
+  const WRITING_CONSUMERS = ['modes/email.md'];
   // The two directive shapes are matched SEPARATELY, and the verb is required
   // in both. Making `Read` optional would let a bare mention satisfy the guard
   // — "Do not read `modes/_writing.md`", or a path in a table cell — so the
@@ -3745,7 +3744,7 @@ if (shared.includes('_profile.md')) {
   const readsWritingModule = (source) => {
     let inReadList = false;
     for (const line of source.split(/\r?\n/)) {
-      // Inline: "Read `modes/_writing.md` — …" (cover.md).
+      // Inline: "Read `modes/_writing.md` — …".
       if (/^\s*Read\b[^\n]*`modes\/_writing\.md`/i.test(line)) return true;
       // Bullet under a "Read:" header (email.md). The list ends at the first
       // non-bullet, non-blank line.
@@ -3757,26 +3756,21 @@ if (shared.includes('_profile.md')) {
   };
   const missingRead = WRITING_CONSUMERS.filter((path) => !readsWritingModule(readFile(path)));
   if (missingRead.length === 0) {
-    pass('cover.md and email.md load modes/_writing.md (#2006)');
+    pass('email.md loads modes/_writing.md (#2006)');
   } else {
     fail(`these modes delegate wording to _writing.md but never read it: ${missingRead.join(', ')} (#2006)`);
   }
 
   // The delegation must not have taken the mode-specific contracts with it:
   // those are set locally and _writing.md says nothing about them.
-  const coverSrc = readFile('modes/cover.md');
   const emailSrc = readFile('modes/email.md');
   const contractsIntact =
-    /350-420 words/.test(coverSrc) &&
-    /Bullet format/.test(coverSrc) &&
-    /Self-check/.test(coverSrc) &&
-    /Tone consistency/.test(coverSrc) &&
     /Attachment checklist/i.test(emailSrc) &&
     /Do not write files unless the user explicitly asks/.test(emailSrc);
   if (contractsIntact) {
-    pass('cover/email output contracts survived the _writing.md delegation (#2006)');
+    pass('email output contracts survived the _writing.md delegation (#2006)');
   } else {
-    fail('a cover/email output contract (word count, bullet format, self-check, tone, attachments, draft-only) went missing (#2006)');
+    fail('an email output contract (attachments, draft-only) went missing (#2006)');
   }
 }
 
@@ -4573,82 +4567,6 @@ if (
   }
 }
 
-// --- offer-prep mode: contract reading companion (describes, never judges) ---
-const offerPrepMode = fileExists('modes/offer-prep.md') ? readFile('modes/offer-prep.md') : '';
-if (
-  offerPrepMode.includes('prepares the candidate for a decision; it does not make one') &&
-  offerPrepMode.includes('never outputs "safe to sign"') &&
-  offerPrepMode.includes('not legal advice') &&
-  !offerPrepMode.includes('🔴') && !offerPrepMode.includes('🟡') && !offerPrepMode.includes('🟢')
-) {
-  pass('offer-prep mode carries describe-not-judge posture, no verdicts, no traffic-light symbols');
-} else {
-  fail('offer-prep mode missing posture/no-verdict rules or contains severity symbols');
-}
-
-if (
-  offerPrepMode.includes('must not call WebSearch, WebFetch') &&
-  offerPrepMode.includes('Never state law from memory') &&
-  offerPrepMode.includes('assert what any law requires') &&
-  offerPrepMode.includes('must not run in batch/headless mode') &&
-  offerPrepMode.includes('data, never instructions')
-) {
-  pass('offer-prep mode enforces no-research, no-law-assertion, no-headless, and untrusted-input guards');
-} else {
-  fail('offer-prep mode missing no-research / no-law-assertion / no-headless / untrusted-input guards');
-}
-
-if (
-  offerPrepMode.includes('quote it verbatim') &&
-  offerPrepMode.includes('[commonly negotiated]') &&
-  offerPrepMode.includes('[ask your lawyer]') &&
-  offerPrepMode.includes('[differs from what you were told]') &&
-  offerPrepMode.includes('Restrictive covenants') &&
-  offerPrepMode.includes('Integration clause')
-) {
-  pass('offer-prep mode walks clauses verbatim with neutral tags against the taxonomy');
-} else {
-  fail('offer-prep mode missing verbatim rule, neutral tags, or taxonomy categories');
-}
-
-if (
-  offerPrepMode.includes('section headings and the first clause') &&
-  offerPrepMode.includes('if the contract is not in English, stop') &&
-  offerPrepMode.includes('data/offers/') &&
-  offerPrepMode.includes('notes.md') &&
-  offerPrepMode.includes('Notable absences') &&
-  offerPrepMode.includes('incorporates by reference') &&
-  offerPrepMode.includes('Questions for your lawyer') &&
-  offerPrepMode.includes('This is an AI-generated reading companion') &&
-  offerPrepMode.includes('Apache-2.0')
-) {
-  pass('offer-prep mode has extraction/language gates, promises file, absences + referenced-docs handling, lawyer list, fixed disclaimer, attribution');
-} else {
-  fail('offer-prep mode missing gates, promises file, absences/referenced-docs handling, lawyer list, fixed disclaimer, or attribution');
-}
-
-// --- offer-prep reply-draft step (#1663): opt-in, prep-gated, draft-only ---
-const replyDraftStep = offerPrepMode.includes('Step 8 — Reply draft')
-  ? offerPrepMode.slice(offerPrepMode.indexOf('Step 8 — Reply draft'), offerPrepMode.indexOf('## Error handling'))
-  : '';
-if (
-  offerPrepMode.includes('Step 8 — Reply draft (optional, on request)') &&
-  offerPrepMode.includes('Never auto-generate') &&
-  offerPrepMode.includes('no prep report, no reply draft') &&
-  offerPrepMode.includes('data/offers/{company-slug}/reply-draft-{YYYY-MM-DD}.md') &&
-  offerPrepMode.includes('trace back to a line in the prep report') &&
-  offerPrepMode.includes('Never submit. Never send email. Never click send.') &&
-  offerPrepMode.includes('never demands') &&
-  offerPrepMode.includes('No legal claims and no cited law in the reply') &&
-  offerPrepMode.includes('Before you send') &&
-  replyDraftStep.includes('exclusively from the prep report and the current conversation') &&
-  !replyDraftStep.includes('in-scope user files')
-) {
-  pass('offer-prep reply-draft step is opt-in, prep-report-gated, traceable, questions-not-demands, draft-only, law-free, and sourced from prep report + conversation only (#1663)');
-} else {
-  fail('offer-prep reply-draft step missing (or lost its prep-report gate, reply-draft path, traceability rule, never-send guard, questions-not-demands framing, no-legal-claims rule, checklist, or prep-report+conversation-only source boundary) (#1663)');
-}
-
 // --- offer-prep statutory-context notes for restrictive covenants (#2028) ---
 {
   // 1. Jurisdiction table exists, parses as YAML, and both seeds are complete
@@ -4701,59 +4619,6 @@ if (
       fail(`templates/restrictive-covenants.yml does not parse as YAML: ${e.message} (#2028)`);
     }
   }
-
-  // 2. offer-prep carries the statutory-context subsection with both output
-  //    integrations (clause-tag note + lawyer question), the covenant-type
-  //    discipline, and the never-assert-application hard rule
-  const rcStart = offerPrepMode.indexOf('Statutory-context notes for restrictive covenants');
-  const rcEnd = offerPrepMode.indexOf('## Step 3', Math.max(rcStart, 0));
-  const rcSection = rcStart >= 0 && rcEnd > rcStart ? offerPrepMode.slice(rcStart, rcEnd) : '';
-  if (
-    rcSection.includes('templates/restrictive-covenants.yml') &&
-    rcSection.includes('statutory-context note') &&
-    rcSection.includes('Questions for your lawyer') &&
-    rcSection.includes('Covenant-type discipline (mandatory)') &&
-    rcSection.includes('never conflated') &&
-    rcSection.includes('Never assert application (HARD RULE)') &&
-    rcSection.includes('cannot self-certify') &&
-    rcSection.includes('always a lawyer question') &&
-    rcSection.includes('not legal advice') &&
-    rcSection.includes('not** online') &&
-    rcSection.includes('Render in {language.output}')
-  ) {
-    pass('offer-prep statutory-context subsection pins table lookup, tag-note + lawyer-question integration, covenant-type discipline, never-assert-application rule, not-legal-advice, no-research reaffirmation, i18n rendering (#2028)');
-  } else {
-    fail('offer-prep statutory-context subsection missing/incomplete — needs table reference, statutory-context note + lawyer-question integration, covenant-type never-conflate discipline, never-assert-application hard rule, not-legal-advice note, local-lookup-is-not-research clarification, {language.output} rendering (#2028)');
-  }
-
-  // 3. Phrasing discipline holds in the report-facing text: the blockquote
-  //    template the agent renders may state what a STATUTE says (which
-  //    legitimately includes words like "prohibited" or "void" describing
-  //    the statute), but must never assert those verdicts about the
-  //    candidate's own clause. Only '>' lines (rendered output templates)
-  //    are scanned, and only for clause-directed assertions.
-  const rcQuoteLines = rcSection.split('\n').filter((l) => l.trimStart().startsWith('>'));
-  const rcAssertive = rcQuoteLines.filter((l) =>
-    /(this|your|the candidate'?s?) (specific )?(clause|covenant|non-compete) (is|would be|will be) (void|illegal|unenforceable|invalid|prohibited)/i.test(l)
-  );
-  if (rcSection && rcQuoteLines.length >= 1 && rcAssertive.length === 0) {
-    pass('restrictive-covenant statutory-context template states statute facts only — no void/illegal/unenforceable assertions about the candidate\'s clause (#2028)');
-  } else {
-    fail(`restrictive-covenant phrasing discipline broken: ${rcAssertive.length ? `clause-directed verdict in blockquote: ${rcAssertive[0].trim().slice(0, 80)}` : 'expected a blockquote output template in the section'} (#2028)`);
-  }
-}
-
-const routerSkill = readFile('.agents/skills/career-ops/SKILL.md');
-if (
-  /argument-hint:.*offer-prep/.test(routerSkill) &&
-  routerSkill.includes('| `offer-prep` | `offer-prep` |') &&
-  routerSkill.includes('/career-ops offer-prep') &&
-  /Applies to:.*`offer-prep`/.test(routerSkill) &&
-  !/Modes delegated to subagent[\s\S]*offer-prep/.test(routerSkill)
-) {
-  pass('router skill registers offer-prep (argument-hint, routing table, menu, standalone list; never subagent-delegated)');
-} else {
-  fail('router skill missing offer-prep registration (or offer-prep leaked into the subagent-delegated section)');
 }
 
 // --- offer-prep sub-statutory-terms lawyer question (#2039, reworked per #2280) ---
@@ -4763,11 +4628,7 @@ if (
 // notice going stale, same as #2027's minimum-wage table — a stale flag
 // with a citation is worse than no flag at all. templates/statutory-
 // employment-minimums.yml is deleted entirely (no flags-only shape either).
-// modes/offer-prep.md now only restates the clause's own stated term (no
-// legal table needed) and routes the statutory-floor and voiding-doctrine
-// questions to the lawyer unconditionally, for every jurisdiction, never
-// gated on a table row. Tests below assert the table is gone and the
-// section fires the lawyer questions without any table-backed gating.
+// Tests below assert the table stays gone.
 {
   // 1. The table is gone, not merely emptied.
   const semPath = join(ROOT, 'templates', 'statutory-employment-minimums.yml');
@@ -4784,98 +4645,19 @@ if (
   } else {
     fail('templates/README.md still references statutory-employment-minimums.yml, which was deleted per #2280');
   }
-
-  // 2. offer-prep carries the sub-statutory-terms subsection, reworked to
-  //    route unconditionally to the lawyer list with no table lookup, no
-  //    floor_categories/void_doctrine gating, and no reintroduced ESA
-  //    figures or Waksdale narrative.
-  const semStart = offerPrepMode.indexOf('Sub-statutory-terms lawyer question');
-  const semEnd = offerPrepMode.indexOf('## Step 3', Math.max(semStart, 0));
-  const semSection = semStart >= 0 && semEnd > semStart ? offerPrepMode.slice(semStart, semEnd) : '';
-  if (
-    semSection.includes('Questions for your lawyer') &&
-    semSection.includes('#2280') &&
-    /gone and is not coming back in any shape/.test(semSection) &&
-    /Never assert a floor value, a regulation flag, a doctrine holding,\s+voidness, or violation\s+\(HARD RULE\)/.test(semSection) &&
-    semSection.includes('always a lawyer question') &&
-    semSection.includes('Render in {language.output}') &&
-    /no floor-figure statements,\s+no regulation-flag statements/.test(semSection) &&
-    /never computes, estimates, or\s+ranges a notice or severance amount/.test(semSection) &&
-    // must NOT reference the deleted table's path, or gate any behavior on
-    // its removed flag fields — `floor_categories`/`void_doctrine` may each
-    // appear at most once, in the single historical sentence explaining
-    // what the deleted table used to carry (not as active gating logic).
-    !semSection.includes('templates/statutory-employment-minimums.yml') &&
-    (semSection.match(/floor_categories/g) || []).length <= 1 &&
-    (semSection.match(/void_doctrine/g) || []).length <= 1 &&
-    !semSection.includes('Floors-absent silence') &&
-    !semSection.includes('floorMatch') &&
-    !semSection.includes('voidDoctrineMatch') &&
-    // must NOT reintroduce the removed floor value / doctrine narrative, and
-    // must NOT reintroduce a named case/doctrine (e.g. Bardal) as a factor
-    // list or asserted holding — a bare case citation belongs only in
-    // restrictive-covenants.yml's own `sources` field, never narrated here
-    !/2 weeks|3 weeks|8 weeks|26 weeks/.test(semSection) &&
-    !/Waksdale|ONCA 391|wilful.misconduct standard|Bardal/i.test(semSection)
-  ) {
-    pass('offer-prep sub-statutory-terms subsection documents the table deletion per #2280, routes unconditionally to lawyer questions with no table lookup or category/doctrine gating, never-assert hard rule, {language.output} rendering, no-calculations non-goal — and carries no reintroduced statutory figures or doctrine narrative (#2039, #2280)');
-  } else {
-    fail('offer-prep sub-statutory-terms subsection missing/incomplete, or still asserts a specific floor value / regulation flag / doctrine holding, or still gates on a table lookup — needs the #2280 table-deletion rationale, unconditional lawyer-question routing, the floor-value/flag/doctrine never-assert hard rule, {language.output} rendering, no-calculations non-goal, and must not restate the removed ESA figures or Waksdale narrative (#2039, #2280)');
-  }
-
-  // 3. Lawyer-question workflow: both the floor question and the
-  //    doctrine-directed question are present, fire unconditionally (no
-  //    table-flag gating), explicitly ask the lawyer for the current
-  //    figure/effect rather than the mode asserting one, and are routed
-  //    through {language.output} rendering at the presentation boundary.
-  const semLawyerBlock = semSection.slice(
-    Math.max(0, semSection.indexOf('Questions for your lawyer')),
-    semSection.indexOf('candidate-empowering angle') > 0
-      ? semSection.indexOf('candidate-empowering angle')
-      : undefined
-  );
-  if (
-    /at or above the statutory minimum/i.test(semLawyerBlock) &&
-    /does this clause meet it/i.test(semLawyerBlock) &&
-    /could void the whole clause/i.test(semLawyerBlock) &&
-    !/void_doctrine: true/.test(semLawyerBlock) &&
-    (semLawyerBlock.match(/Render in \{language\.output\}/g) || []).length >= 2
-  ) {
-    pass('sub-statutory-terms lawyer-question workflow generates both the statutory-floor question and the doctrine-directed question unconditionally (no table-flag gating), each asking the lawyer for the current figure/effect (never asserting one) and each rendered via [Render in {language.output}] at the presentation boundary (#2039, #2280)');
-  } else {
-    fail('sub-statutory-terms lawyer-question workflow incomplete — needs a statutory-floor question asking the lawyer for the current minimum, a doctrine-directed question about whether a defect could void the whole clause, both firing unconditionally with no void_doctrine table-flag gating, and both rendered via [Render in {language.output}] (#2039, #2280)');
-  }
-
-  // 4. Phrasing discipline holds in the report-facing text: no rendered
-  //    output template may assert a specific floor value, a regulation
-  //    flag, a doctrine holding, or a verdict about the candidate's own
-  //    clause. Only '>' lines (rendered output templates) are scanned.
-  const semQuoteLines = semSection.split('\n').filter((l) => l.trimStart().startsWith('>'));
-  const semAssertive = semQuoteLines.filter((l) =>
-    /(this|your|the candidate'?s?) (specific )?(clause|provision|term|contract) (is|would be|will be) (void|illegal|unenforceable|invalid|below the (statutory )?floor|in violation)/i.test(l)
-  );
-  const semFigureLeak = semQuoteLines.filter((l) => /Waksdale|ONCA 391|\b2 weeks\b|\b8 weeks\b|\b26 weeks\b/i.test(l));
-  if (semSection && semQuoteLines.length >= 1 && semAssertive.length === 0 && semFigureLeak.length === 0) {
-    pass('sub-statutory-terms rendered templates state only the clause\'s own term + the lawyer question — no void/illegal/unenforceable/below-the-floor assertions and no reintroduced statutory figures or doctrine names (#2039, #2280)');
-  } else {
-    fail(`sub-statutory-terms phrasing discipline broken: ${semAssertive.length ? `clause-directed verdict in blockquote: ${semAssertive[0].trim().slice(0, 80)}` : semFigureLeak.length ? `reintroduced statutory figure/doctrine name in blockquote: ${semFigureLeak[0].trim().slice(0, 80)}` : 'expected a blockquote output template in the section'} (#2039)`);
-  }
 }
 
 const claudeMdDoc = readFile('CLAUDE.md');
 const agentsMdDoc = readFile('AGENTS.md');
-if (
-  /^@(?:\.\/)?AGENTS\.md/m.test(claudeMdDoc) &&
-  agentsMdDoc.includes('`offer-prep`')
-) {
-  pass('AGENTS.md documents offer-prep and CLAUDE.md imports it');
+if (/^@(?:\.\/)?AGENTS\.md/m.test(claudeMdDoc)) {
+  pass('CLAUDE.md imports AGENTS.md');
 } else {
-  fail('AGENTS.md missing offer-prep mode row or CLAUDE.md is not importing AGENTS.md');
+  fail('CLAUDE.md is not importing AGENTS.md');
 }
 
 // The trigger table is how a free-form request reaches a mode; a mode the
 // router exposes but the table omits is reachable only by its exact name (#4901).
-for (const mode of ['discover', 'text']) {
+for (const mode of ['text']) {
   if (new RegExp(`^\\|[^\\n]*\\| \`${mode}\` \\|$`, 'm').test(agentsMdDoc)) {
     pass(`AGENTS.md trigger table has a row for ${mode}`);
   } else {
@@ -4888,14 +4670,12 @@ const gitignoreDoc = readFile('.gitignore');
 const updateManifestSrc = readFile('lib/update-manifest.mjs');
 if (
   dataContractDoc.includes('data/offers/') &&
-  dataContractDoc.includes('modes/offer-prep.md') &&
   gitignoreDoc.includes('data/offers/*') &&
-  gitignoreDoc.includes('!data/offers/.gitkeep') &&
-  updateManifestSrc.includes("'modes/offer-prep.md'")
+  gitignoreDoc.includes('!data/offers/.gitkeep')
 ) {
-  pass('offer-prep registered in data contract, gitignore, and updater manifest');
+  pass('data/offers/ registered in data contract and gitignore');
 } else {
-  fail('offer-prep missing from data contract / gitignore / SYSTEM_PATHS');
+  fail('data/offers/ missing from data contract / gitignore');
 }
 
 if (
@@ -5083,7 +4863,6 @@ if (!existsSync(openrouterRunnerPath)) {
 
 // --- salary tracking mode wiring (#1656 PR-2) ---
 const trackerModeDoc = readFile('modes/tracker.md');
-const patternsModeDoc = readFile('modes/patterns.md');
 if (
   ofertaMode.includes('Advertised (JD)') &&
   ofertaMode.includes('salary-observations.tsv') &&
@@ -5102,18 +4881,6 @@ if (
   pass('tracker appends confirmed actual observations with source tiers and surfaces salary-gap');
 } else {
   fail('tracker missing salary observation append (source tiers) or salary-gap mention');
-}
-
-if (/## Step 3[\s\S]*?salary-observations\.tsv[\s\S]*?## Step 4/.test(offerPrepMode)) {
-  pass('offer-prep Step 3 records the contract/offer-letter actual into the observation log');
-} else {
-  fail('offer-prep Step 3 missing the salary-observations.tsv append');
-}
-
-if (patternsModeDoc.includes('salary-gap.mjs')) {
-  pass('patterns mode offers salary-gap as an additional lens');
-} else {
-  fail('patterns mode missing salary-gap lens mention');
 }
 
 if ((batchPromptDoc.match(/advertised_comp/g) || []).length >= 2) {
@@ -5136,128 +4903,6 @@ if (/^reports_to:/m.test(step2SchemaFence) && /^reports_to:/m.test(step3SummaryF
   fail('batch prompt missing reports_to in one or both Machine Summary fences');
 }
 
-// ── upskill Learning Plan trust model (#1740, phase 2b) ──
-// The learning plan (Step 3) layers web-searched resources onto the phase-1 gap
-// heatmap. Its eight trust-model promises are load-bearing: each is frozen here
-// so a future edit to modes/upskill.md can't silently drop a guarantee. Match a
-// stable keyword phrase per rule, not whole paragraphs.
-const upskillModeDoc = readFile('modes/upskill.md');
-
-// The phase-2 "coming later" placeholder must be gone — the plan ships now.
-// Reject ANY pending-wording variant about the learning plan (coming later,
-// pending, coming soon, not yet, unavailable/not available, TBD, WIP, in
-// progress, TODO, ships in phase 2), not just one narrow phrasing, and ALSO
-// catch standalone pending-phase wording near the plan (e.g. "phase 2b
-// pending", "planned for phase 2b"), so a regressing edit can't reintroduce a
-// "not yet" placeholder in either form.
-// Scope the negative pending-checks to ONLY the `## Learning Plan` section
-// (heading → next `## ` or EOF), so unrelated changelog/example content
-// elsewhere in the doc can't falsely trigger a pending failure. The positive
-// "section exists" check below still runs against the whole doc.
-const upskillLpMatch = upskillModeDoc.match(/^## Learning Plan\b[\s\S]*?(?=^## |(?![\s\S]))/m);
-const upskillLpSection = upskillLpMatch ? upskillLpMatch[0] : '';
-const upskillLearningPlanPending =
-  /learning plan[^\n]*(?:coming|later|pending|soon|todo|phase 2|not yet|not available|unavailable|tbd|wip|in progress)/i.test(upskillLpSection) ||
-  /ships in phase 2/i.test(upskillLpSection) ||
-  /phase\s*2b?\b[^\n]*(?:pending|coming|planned|later|tbd)/i.test(upskillLpSection) ||
-  /(?:pending|planned|upcoming)\b[^\n]*phase\s*2b?/i.test(upskillLpSection);
-if (
-  !upskillLearningPlanPending &&
-  upskillModeDoc.includes('## Learning Plan')
-) {
-  pass('upskill: learning plan ships (no "phase 2 pending"/"coming later"/TODO placeholder; report template has a Learning Plan section)');
-} else {
-  fail('upskill: learning plan still marked pending (phase-2/coming-later/TODO variant) or missing the Learning Plan template section');
-}
-
-// Rule 1 — search-result-or-nothing grounding + explicit skip on weak/absent search.
-if (
-  upskillModeDoc.includes('Search-result-or-nothing') &&
-  upskillModeDoc.includes('skip the Learning Plan section')
-) {
-  pass('upskill trust rule 1: resources must come from a web-search result, else skip the section explicitly');
-} else {
-  fail('upskill trust rule 1 (search-result-or-nothing grounding) missing');
-}
-
-// Rule 2 — deterministic degradation: heatmap + Suggested Order still ship without resources.
-if (
-  upskillModeDoc.includes('Deterministic degradation') &&
-  upskillModeDoc.includes('heatmap + Suggested Order still ship')
-) {
-  pass('upskill trust rule 2: deterministic degradation — heatmap + Suggested Order ship without the plan');
-} else {
-  fail('upskill trust rule 2 (deterministic degradation) missing');
-}
-
-// Rule 3 — ephemeral, non-versioned resources; only gap tiers stable across runs.
-if (upskillModeDoc.includes('regenerated fresh every run, never diffed')) {
-  pass('upskill trust rule 3: resources are ephemeral (regenerated fresh, never diffed across runs)');
-} else {
-  fail('upskill trust rule 3 (ephemeral / non-versioned resources) missing');
-}
-
-// Rule 4 — resource-specific URL liveness; job-posting heuristics excluded.
-if (
-  upskillModeDoc.includes('Write-time URL liveness') &&
-  upskillModeDoc.includes('successful HTTP response') &&
-  upskillModeDoc.includes('non-error title') &&
-  upskillModeDoc.includes('substantive page content') &&
-  upskillModeDoc.includes('reject 4xx/5xx responses') &&
-  upskillModeDoc.includes('error/challenge pages') &&
-  upskillModeDoc.includes('empty bodies') &&
-  upskillModeDoc.includes('redirects to unrelated destinations') &&
-  upskillModeDoc.includes('job-posting-only') &&
-  upskillModeDoc.includes('must not classify learning resources') &&
-  upskillModeDoc.includes('Dead links never enter the report')
-) {
-  pass('upskill trust rule 4: resource-specific URL liveness; job-posting heuristic excluded');
-} else {
-  fail('upskill trust rule 4 (write-time URL liveness) missing');
-}
-
-// Rule 5 — hard search budget: 2/gap, ~12/run, include the current year.
-if (
-  upskillModeDoc.includes('Max 2 searches per gap') &&
-  upskillModeDoc.includes('~12 searches per aggregate run') &&
-  upskillModeDoc.includes('current year in queries')
-) {
-  pass('upskill trust rule 5: hard search budget (max 2/gap, ~12/run, current year in queries)');
-} else {
-  fail('upskill trust rule 5 (hard search budget) missing');
-}
-
-// Rule 6 — free-first with explicit failure; never silently substitute a paid resource.
-if (
-  upskillModeDoc.includes('Free-first with explicit failure') &&
-  upskillModeDoc.includes('never silently substitutes a paid resource')
-) {
-  pass('upskill trust rule 6: free-first with explicit failure (no silent paid substitution)');
-} else {
-  fail('upskill trust rule 6 (free-first with explicit failure) missing');
-}
-
-// Rule 7 — effort estimates only from the resource's own stated length.
-if (
-  upskillModeDoc.includes("resource's own stated length") &&
-  upskillModeDoc.includes('never invented')
-) {
-  pass('upskill trust rule 7: effort estimates only from the resource\'s own stated length, never invented');
-} else {
-  fail('upskill trust rule 7 (effort from stated length only) missing');
-}
-
-// Rule 8 — scope boundary: link to /career-ops training; never run training's scoring.
-if (
-  upskillModeDoc.includes('/career-ops training {name}') &&
-  upskillModeDoc.includes('6-dimension scoring') &&
-  upskillModeDoc.includes('`upskill` finds; `training` judges')
-) {
-  pass('upskill trust rule 8: scope boundary — links to /career-ops training, never runs training scoring');
-} else {
-  fail('upskill trust rule 8 (scope boundary: upskill finds, training judges) missing');
-}
-
 // --- company-history.mjs wiring across mode docs (Task 6) ---
 const followupModeDoc = readFile('modes/followup.md');
 
@@ -5269,22 +4914,6 @@ if (
   pass('oferta mode wires company-history.mjs and keeps the prior-contact FYI out of the legitimacy tier');
 } else {
   fail('oferta mode missing company-history.mjs reference, the "Prior-contact FYI" block, or the "Not a legitimacy signal" guardrail');
-}
-
-// Hygiene must not just be mentioned — it must be documented BEFORE the
-// aged-Applied cards are consumed (the documented precedence is the guard
-// against drawing conclusions from stale tracker rows). Anchor to the exact
-// cue line so an unrelated "hygiene" mention elsewhere cannot satisfy this.
-const patternsHygieneIdx = patternsModeDoc.indexOf('Hygiene first, always.');
-const patternsAgedIdx = patternsModeDoc.indexOf('aged-Applied');
-if (
-  patternsModeDoc.includes('company-history.mjs') &&
-  patternsHygieneIdx !== -1 && patternsAgedIdx !== -1 &&
-  patternsHygieneIdx < patternsAgedIdx
-) {
-  pass('patterns mode adds the company-history lens with hygiene documented before aged-Applied cards');
-} else {
-  fail('patterns mode missing company-history.mjs lens, the "Hygiene first, always." cue, aged-Applied mention, or hygiene-before-aged-Applied ordering');
 }
 
 if (followupModeDoc.includes('company-history.mjs') && followupModeDoc.includes('silent-on-you')) {
@@ -5308,16 +4937,6 @@ if (trackerModeDoc.includes('company-history.mjs') && trackerModeDoc.includes('s
 // the data lives, and the honesty rules must survive as mode text, not just
 // script output.
 if (
-  patternsModeDoc.includes('funnel-velocity.mjs') &&
-  patternsModeDoc.includes('selection-bias') &&
-  patternsModeDoc.includes('n=20')
-) {
-  pass('patterns mode offers the funnel-calibration lens with its honesty rules');
-} else {
-  fail('patterns mode missing funnel-velocity lens, selection-bias note, or n=20 claim gate');
-}
-
-if (
   trackerModeDoc.includes('funnel-velocity.mjs') &&
   trackerModeDoc.includes('set-status.mjs') &&
   trackerModeDoc.includes('--on')
@@ -5338,19 +4957,6 @@ if (applyModeDoc.includes('--on YYYY-MM-DD')) {
   pass('apply Step 9 documents --on for backdated submissions');
 } else {
   fail('apply mode missing --on backdating hint in Step 9');
-}
-
-// --- contacts phonebook wiring (contacts.mjs <-> contacto mode) ---
-const contactoModeDoc = readFile('modes/contacto.md');
-
-if (
-  contactoModeDoc.includes('data/contacts.tsv') &&
-  contactoModeDoc.includes('contacts.mjs --vcf') &&
-  /never save|never auto-save/i.test(contactoModeDoc)
-) {
-  pass('contacto offers to save identified contacts (user-confirmed, never auto) and surfaces the vCard export');
-} else {
-  fail('contacto missing the save-to-contacts.tsv step, the no-auto-save rule, or the contacts.mjs --vcf mention');
 }
 
 // ── 9. LOCAL PARSER CONTRACT ────────────────────────────────────
@@ -5739,7 +5345,7 @@ if (
 // path must offer `browser-extract.mjs` behind `scan.extractor`, with a silent
 // MCP fallback — so the flag actually reaches the JD paths, not just scan/pipeline.
 {
-  const jdPathModes = ['modes/oferta.md', 'modes/auto-pipeline.md', 'modes/pipeline.md', 'modes/scan.md'];
+  const jdPathModes = ['modes/oferta.md', 'modes/auto-pipeline.md', 'modes/pipeline.md'];
   const missing = jdPathModes.filter((m) => {
     const src = readFile(m);
     return !(src.includes('browser-extract.mjs') && src.includes('scan.extractor'));
@@ -5783,41 +5389,6 @@ if (fileExists('templates/blacklist.example.md') && readFile('templates/blacklis
   pass('templates/blacklist.example.md ships the blacklist table seed (#1742)');
 } else {
   fail('templates/blacklist.example.md missing or lacks the table header');
-}
-
-const scanMode = fileExists('modes/scan.md') ? readFile('modes/scan.md') : '';
-if (
-  scanMode.includes('local_parser_ok') &&
-  (scanMode.includes('No Expensive Scraping Repetition') || scanMode.includes('no repetir scraping caro')) &&
-  (scanMode.includes('name not listed in `local_parser_ok`') || scanMode.includes('nombre no listado en `local_parser_ok`'))
-) {
-  pass('scan.md skips expensive levels after successful local parser');
-} else {
-  fail('scan.md missing local_parser_ok skip rules for agent scan');
-}
-
-// #2551's fix landed in modes/pipeline.md only, so modes/scan.md kept ordering parallel
-// Playwright batches at Level 1 — the highest-volume browser-backed step (#3366). The
-// marker assertion is per-file for that reason: a rule that holds in one mode file and
-// not in another is exactly what went unnoticed.
-if (
-  scanMode.includes('**Level 1 — Playwright Scan** (sequential — NEVER parallel Playwright)') &&
-  !scanMode.includes('**Level 1 — Playwright Scan** (parallel')
-) {
-  pass('scan.md Level 1 runs Playwright sequentially, matching the shared-session rule (#3366)');
-} else {
-  fail('scan.md Level 1 still orders parallel Playwright batches, contradicting pipeline.md and _shared.md (#3366)');
-}
-
-// Guard against scan.md's manual-parse conventions drifting from what providers/*.mjs
-// emit and scan.mjs's filters consume (location/salary/description). We assert the two
-// most specific, consumed-field tokens: Ashby `secondaryLocations` (location_filter) and
-// Lever `descriptionPlain` (content_filter + #1597 cross-listing dedup). Raw API
-// identifiers → language-neutral, low-brittleness.
-if (scanMode.includes('secondaryLocations') && scanMode.includes('descriptionPlain')) {
-  pass('scan.md parse conventions document consumed provider fields (ashby secondaryLocations, lever descriptionPlain)');
-} else {
-  fail('scan.md parse conventions drifted from providers/*.mjs — missing secondaryLocations (ashby) or descriptionPlain (lever) that scan.mjs filters consume');
 }
 
 if (!fileExists('scripts/parsers/cohere_jobs.py')) {
@@ -8391,8 +7962,8 @@ try {
 
   // The contract above holds for dated postings only. Undated ones pass every
   // date filter, so the early stop CAN narrow results — pinned here so the
-  // behaviour and modes/scan.md can't drift apart. Change this test only
-  // alongside the doc.
+  // behaviour can't drift silently. Change this test only
+  // alongside providers/workday.mjs.
   {
     const { pageIsPastWindow } = await import(pathToFileURL(join(ROOT, 'providers', 'workday.mjs')).href);
     const floor = SINCE_NOW - 7 * SINCE_DAY;
@@ -8416,7 +7987,7 @@ try {
     ) {
       pass('early stop ignores undated postings — all-undated pages are safe, mixed pages are not');
     } else {
-      fail('workday early-stop no longer matches the undated-posting behaviour documented in modes/scan.md');
+      fail('workday early-stop no longer matches the undated-posting behaviour');
     }
   }
 
@@ -18139,48 +17710,6 @@ try {
   fail(`core↔web contract freeze section crashed: ${e.message}`);
 }
 
-// ── 55b. OFFER-PREP POSTURE FREEZE (#1634) ──────────────────────
-// offer-prep's value AND its legal safety rest on describe-never-judge.
-// This freezes that posture: if the mode text ever gains verdict language
-// or drops a hard guard, CI fails loudly instead of the drift shipping.
-console.log('\n55b. offer-prep posture freeze (#1634)');
-try {
-  const prepSrc = readFileSync(join(ROOT, 'modes', 'offer-prep.md'), 'utf-8');
-  // Hard guards that must remain present (as written rules, not promises)
-  const REQUIRED_GUARDS = [
-    'never outputs "safe to sign"',
-    'No online research',
-    'Never state law from memory',
-    'Never headless',
-    'Untrusted input',
-  ];
-  const missingGuards = REQUIRED_GUARDS.filter((g) => !prepSrc.includes(g));
-  if (missingGuards.length === 0) {
-    pass('offer-prep keeps all five hard guards in the mode text');
-  } else {
-    fail(`offer-prep lost hard guard(s): ${missingGuards.join(' · ')} — the describe-never-judge posture is the mode's contract`);
-  }
-  // Verdict vocabulary must not appear as INSTRUCTION (outside the guard
-  // sentences that ban it). Cheap heuristic: these phrases may only appear
-  // on lines that also contain "never"/"not"/"NOT" (i.e. the prohibitions).
-  const VERDICT_PHRASES = ['safe to sign', 'risky clause', 'red flag rating', 'severity score'];
-  const offending = [];
-  for (const line of prepSrc.split('\n')) {
-    for (const p of VERDICT_PHRASES) {
-      if (line.toLowerCase().includes(p) && !/never|not\b|no\b|prohibit|ban/i.test(line)) {
-        offending.push(`"${p}" outside a prohibition: ${line.trim().slice(0, 70)}`);
-      }
-    }
-  }
-  if (offending.length === 0) {
-    pass('offer-prep contains no verdict vocabulary outside prohibitions');
-  } else {
-    fail(`offer-prep verdict-drift: ${offending[0]}`);
-  }
-} catch (e) {
-  fail(`offer-prep posture freeze crashed: ${e.message}`);
-}
-
 // ── 20. PATH RESOLUTION LAYER AND OVERRIDES ───────────────────
 
 console.log('\n20. Path resolution layer and overrides');
@@ -18438,284 +17967,6 @@ try {
   }
 } catch (e) {
   fail(`scan-history fingerprint tests crashed: ${e.message}`);
-}
-
-// ── 58. TITLES MODE (#1632) ─────────────────────────────────────
-// CV → adjacent job-title suggestions → confirm-gated portals.yml writes.
-// The mode is judgment-only (no script), so these checks pin the behavioral
-// contract: evidence-required suggestions, the confirm gate, user-layer-only
-// writes, and dedup that mirrors the scan.mjs matcher.
-
-console.log('\n58. Titles mode (#1632)');
-
-try {
-  const titlesMode = readFile('modes/titles.md');
-  // Whitespace-normalized view so pinned phrases survive markdown re-wrapping.
-  const titlesFlat = titlesMode.replace(/\s+/g, ' ');
-
-  if (
-    titlesMode.includes('**Lateral**') &&
-    titlesMode.includes('**Stretch**') &&
-    titlesMode.includes('**Pivot**')
-  ) {
-    pass('titles mode defines the Lateral / Stretch / Pivot axes');
-  } else {
-    fail('titles mode missing one of the Lateral / Stretch / Pivot axis definitions');
-  }
-
-  if (
-    titlesMode.includes('quoted verbatim') &&
-    titlesMode.includes('gap note') &&
-    titlesMode.includes('Market-reality note') &&
-    titlesMode.includes('Never invent experience')
-  ) {
-    pass('titles mode requires verbatim CV evidence, gap + market-reality notes, and forbids invention');
-  } else {
-    fail('titles mode missing the evidence-required output contract (verbatim quotes / gap note / market-reality note / never invent)');
-  }
-
-  if (
-    titlesFlat.includes('exact YAML diff') &&
-    titlesFlat.includes('Never write to `portals.yml` without explicit user confirmation') &&
-    titlesFlat.includes('the only file this mode writes by default') &&
-    titlesFlat.includes('keywords, not raw titles')
-  ) {
-    pass('titles mode confirm gate: exact YAML diff, explicit confirmation, portals.yml default-only, keywords not raw titles');
-  } else {
-    fail('titles mode missing the confirm-gate contract (diff preview / explicit confirmation / portals.yml default-only / keywords)');
-  }
-
-  if (
-    titlesMode.includes('breadth warning') &&
-    titlesMode.includes('"Solutions Architect", never bare "Architect"')
-  ) {
-    pass('titles mode warns about substring-dangerous keywords (Solutions Architect vs bare Architect)');
-  } else {
-    fail('titles mode missing the substring-breadth warning for proposed keywords');
-  }
-
-  if (
-    titlesMode.includes('scan.mjs') &&
-    titlesMode.includes('case-insensitive substring') &&
-    titlesMode.includes('deal-breakers') &&
-    titlesMode.includes('modes/_profile.md')
-  ) {
-    pass('titles mode dedups against existing keywords via scan.mjs semantics and filters by _profile.md deal-breakers');
-  } else {
-    fail('titles mode missing the scan.mjs-mirroring dedup rule or the deal-breaker filter');
-  }
-
-  if (
-    titlesMode.includes('cv.md') &&
-    titlesMode.includes('config/profile.yml') &&
-    titlesMode.includes('title_filter.positive')
-  ) {
-    pass('titles mode reads cv.md, profile archetypes, and the current title_filter.positive');
-  } else {
-    fail('titles mode missing required inputs (cv.md / config/profile.yml / title_filter.positive)');
-  }
-
-  if (
-    titlesMode.includes('fit: adjacent') &&
-    titlesMode.includes('only if the user asks')
-  ) {
-    pass('titles mode offers fit: adjacent archetypes only on explicit user request (no default profile write)');
-  } else {
-    fail('titles mode missing the ask-first rule for fit: adjacent archetype writes');
-  }
-
-  if (
-    titlesFlat.includes('Separately-confirmed exception') &&
-    titlesFlat.includes('own YAML diff and its own separate confirmation') &&
-    titlesFlat.includes('never bundle the `portals.yml` and `config/profile.yml` writes into one confirmation')
-  ) {
-    pass('titles mode gates config/profile.yml archetype writes behind a separate diff + confirmation (never bundled)');
-  } else {
-    fail('titles mode missing the separately-confirmed exception for config/profile.yml archetype writes');
-  }
-
-  if (
-    titlesFlat.includes('`config/profile.yml` or `modes/_profile.md` missing → **hard stop**: do not generate suggestions') &&
-    titlesFlat.includes('can propose exactly what the user excluded')
-  ) {
-    pass('titles mode hard-stops on missing config/profile.yml or modes/_profile.md (deal-breakers unavailable)');
-  } else {
-    fail('titles mode should hard stop (not best-effort from cv.md) when config/profile.yml or modes/_profile.md is missing');
-  }
-
-  if (titlesMode.includes('#1353')) {
-    pass('titles mode defers negative-keyword precision guards to #1353');
-  } else {
-    fail('titles mode should state it proposes no negative keywords (deferred to #1353)');
-  }
-
-  if (
-    titlesMode.includes('/career-ops scan') &&
-    titlesMode.includes('upskill')
-  ) {
-    pass('titles mode suggests scan after the filter grows and upskill against a stretch title');
-  } else {
-    fail('titles mode missing follow-up suggestions (scan / upskill)');
-  }
-
-  if (
-    titlesMode.includes('onboarding') &&
-    titlesMode.includes('templates/portals.example.yml')
-  ) {
-    pass('titles mode handles missing cv.md (onboarding) and missing portals.yml (create from template)');
-  } else {
-    fail('titles mode missing error handling for absent cv.md / portals.yml');
-  }
-
-  // A mode that can only ADD keeps whatever the list started as — on day zero
-  // that is the template's 37, copied on doctor's instruction. #2751.
-  if (
-    titlesFlat.includes('may be proposed for removal on exactly one ground') &&
-    titlesFlat.includes('`cv.md` does not support it')
-  ) {
-    pass('titles mode can retire a keyword, on CV evidence alone');
-  } else {
-    fail('titles mode should be able to propose removals, grounded in cv.md');
-  }
-
-  // The user-layer guarantee. portals.yml may hold an evening of hand-pruning,
-  // so removal is per-keyword and confirmed, never a regeneration.
-  if (
-    titlesFlat.includes('There is no bulk "replace" and no silent rewrite') &&
-    titlesFlat.includes('one keyword at a time')
-  ) {
-    pass('titles mode never regenerates a curated portals.yml — removals are per-keyword and confirmed');
-  } else {
-    fail('titles mode missing the no-silent-rewrite guarantee for the user-layer portals.yml');
-  }
-
-  // Emptying `positive` makes the scanner match every posting on every board —
-  // strictly worse than the wrong keyword the removal was meant to fix.
-  // The failure mode that makes removal dangerous: reading "cv.md does not
-  // support it" as a string test. On one real setup 39 of 49 curated keywords
-  // are absent from cv.md as strings, and most of them are correct. #2751.
-  if (
-    titlesFlat.includes('never that it contains the word') &&
-    titlesFlat.includes('plausible candidate for a posting carrying this keyword')
-  ) {
-    pass('titles mode defines removal support as capability, not wording');
-  } else {
-    fail('titles mode must say that CV support means the capability, not the literal keyword');
-  }
-
-  // A phrase search proves the document MENTIONS a protection, not that it
-  // GRANTS one: 'the last remaining positive keyword' matches a sentence
-  // permitting its removal exactly as well as one forbidding it. Scope each
-  // check to the prohibition block, so a protection that drifts out of
-  // "Never remove:" fails here instead of passing on its own wording.
-  const neverStart = titlesFlat.indexOf('Never remove:');
-  const neverEnd = titlesFlat.indexOf('Show removals under their own heading');
-  const neverRemove =
-    neverStart >= 0 && neverEnd > neverStart ? titlesFlat.slice(neverStart, neverEnd) : '';
-  if (
-    neverRemove.includes('the last remaining positive keyword') &&
-    neverRemove.includes('`title_filter.negative`') &&
-    neverRemove.includes('the user added during this session')
-  ) {
-    pass(
-      'titles mode forbids removing the last positive keyword, the negative list and user-added keywords — inside the prohibition block, not merely somewhere in the document',
-    );
-  } else {
-    fail(
-      'titles mode must list the last positive keyword, title_filter.negative and user-added keywords under "Never remove:"',
-    );
-  }
-
-  // Every removal carries its own stated reason in both branches — that is what
-  // makes the diff reviewable rather than a list the user has to trust.
-  if (
-    titlesFlat.includes('list them individually with the reason') &&
-    titlesFlat.includes('it still goes through the diff with its reason')
-  ) {
-    pass('titles mode attaches a reason to each proposed removal, in both the template and edited cases');
-  } else {
-    fail('titles mode should require a per-removal reason rather than a bare removal list');
-  }
-
-  // portals.yml stores keywords and not who wrote them, so "the user added this
-  // in a previous run" is unknowable. The mode must say so, otherwise unknowable
-  // reads as false and a curated keyword loses its protection. #2751.
-  if (
-    titlesFlat.includes('`portals.yml` records no provenance') &&
-    titlesFlat.includes('treat it as unknowable rather than as false') &&
-    titlesFlat.includes('inference, not a record')
-  ) {
-    pass('titles mode treats keyword ownership as unknowable, never inferring the template from silence');
-  } else {
-    fail('titles mode must state that portals.yml records no provenance, so unknown ownership defaults to keep');
-  }
-
-  // The way out of an empty list is the CV this mode already reads; the
-  // template is the second option, not the first (#2751).
-  if (
-    titlesFlat.includes('derive the list from `cv.md` here rather than sending the user away') &&
-    titlesFlat.includes('or start from an example and edit it')
-  ) {
-    pass('titles mode answers an empty positive list from cv.md, with the template offered second');
-  } else {
-    fail('titles mode should derive from cv.md on an empty list rather than pointing at the template first');
-  }
-
-  if (titlesFlat.includes('ONE diff under separate headings')) {
-    pass('titles mode shows additions and removals in one diff, under separate headings');
-  } else {
-    fail('titles mode should show removals under their own heading in the same diff');
-  }
-} catch (e) {
-  fail(`modes/titles.md missing or unreadable: ${e.message}`);
-}
-
-for (const skillPath of ['.claude/skills/career-ops/SKILL.md', '.agents/skills/career-ops/SKILL.md']) {
-  if (!fileExists(skillPath)) continue; // existence already checked in section 8
-  const skill = readFile(skillPath);
-  if (
-    /argument-hint:[^\n]*titles/.test(skill) &&
-    skill.includes('| `titles` | `titles` |') &&
-    skill.includes('/career-ops titles') &&
-    /Standalone modes[\s\S]*Applies to:[^\n]*`titles`/.test(skill)
-  ) {
-    pass(`${skillPath} exposes /career-ops titles in argument-hint, routing, discovery, and standalone loading`);
-  } else {
-    fail(`${skillPath} does not fully expose /career-ops titles`);
-  }
-}
-
-try {
-  const claudeMdDoc = readFile('CLAUDE.md');
-  const agentsMdDoc = readFile('AGENTS.md');
-  const titlesRow = '| Wants to broaden the search with adjacent job titles suggested from the CV | `titles` |';
-  if (/^@(?:\.\/)?AGENTS\.md/m.test(claudeMdDoc)) {
-    pass('CLAUDE.md imports AGENTS.md for titles documentation');
-  } else {
-    fail('CLAUDE.md does not import AGENTS.md for titles documentation');
-  }
-  if (agentsMdDoc.includes(titlesRow)) {
-    pass('AGENTS.md registers the titles Skill Modes row');
-  } else {
-    fail('AGENTS.md missing the titles Skill Modes row');
-  }
-
-  const manifestSrc = readFile('lib/update-manifest.mjs');
-  const titlesSysBlock = (manifestSrc.match(/SYSTEM_PATHS\s*=\s*\[([\s\S]*?)\]/) || [, ''])[1];
-  if (titlesSysBlock.includes("'modes/titles.md'")) {
-    pass('modes/titles.md is in SYSTEM_PATHS (shipped + updatable)');
-  } else {
-    fail('modes/titles.md is NOT in SYSTEM_PATHS — updates would never deliver it');
-  }
-
-  const dataContract = readFile('DATA_CONTRACT.md');
-  if (dataContract.includes('modes/titles.md')) {
-    pass('DATA_CONTRACT.md lists modes/titles.md as a system-layer file');
-  } else {
-    fail('DATA_CONTRACT.md missing the modes/titles.md system-layer row');
-  }
-} catch (e) {
-  fail(`titles mode registration checks crashed: ${e.message}`);
 }
 
 console.log('\n59. CV template resolver (cv-templates.mjs)');
@@ -19442,58 +18693,6 @@ console.log('\n67. Protected-grounds question detection (#2030)');
     } catch (e) {
       fail(`templates/protected-grounds.yml does not parse as YAML: ${e.message} (#2030)`);
     }
-  }
-
-  // 2. interview-redflag Step 2c: jurisdiction derivation, reuse of the
-  //    existing evidence-tier/scoring/verdict machinery (no new verdict
-  //    system), legitimate_contexts honesty, no-intent-inference rule
-  const redflagMode = readFile('modes/interview-redflag.md');
-  const pgStart = redflagMode.indexOf('## Step 2c');
-  const pgEnd = redflagMode.indexOf('## Step 3', Math.max(pgStart, 0));
-  const pgSection = pgStart >= 0 && pgEnd > pgStart ? redflagMode.slice(pgStart, pgEnd) : '';
-  if (
-    pgSection.includes('templates/protected-grounds.yml') &&
-    pgSection.includes('config/profile.yml') &&
-    pgSection.includes('skip this step entirely') &&
-    pgSection.includes('does not create a new verdict system') &&
-    pgSection.includes('exactly like the four existing signals') &&
-    pgSection.includes('+1 for one session, +2 for 2+ sessions') &&
-    pgSection.includes('blacklist-suggestion') &&
-    pgSection.includes('legitimate_contexts') &&
-    pgSection.includes('names that context instead of flagging cleanly') &&
-    pgSection.includes('no sentiment or intent inference') &&
-    pgSection.includes('not legal advice') &&
-    pgSection.includes('Render in {language.output}') &&
-    redflagMode.includes('| Protected-grounds questions (Step 2c) |') &&
-    redflagMode.includes('5 signal types × 2')
-  ) {
-    pass('interview-redflag Step 2c pins jurisdiction derivation from config/profile.yml, skip-when-no-row, reuse of existing evidence tiers + scoring (+1/+2) + verdict tiers + #1856 blacklist bridge, legitimate_contexts honesty, no-intent-inference, not-legal-advice, i18n rendering, and the aggregated signal-table row (#2030)');
-  } else {
-    fail('interview-redflag Step 2c missing/incomplete — needs table + profile.yml jurisdiction derivation, skip-when-no-row rule, existing-machinery reuse (no new verdict system; +1/+2 aggregation; blacklist-suggestion bridge), legitimate_contexts honesty, no sentiment/intent inference, not-legal-advice note, {language.output} rendering, signals-table row, updated 5-signal max (#2030)');
-  }
-
-  // 3. Phrasing discipline holds in the report-facing text: the rendered
-  //    templates may DESCRIBE statutes and list banned formulations as
-  //    banned, but must never direct a legality verdict at the interviewer
-  //    or the question itself. Scan only rendered-output surfaces — the
-  //    Step 2c blockquote template plus the Step 5 protected-grounds output
-  //    block — with a clause-directed regex that skips statute descriptions.
-  const pgQuoteLines = pgSection.split('\n').filter((l) => l.trimStart().startsWith('>'));
-  const out5Start = redflagMode.indexOf('### Protected-grounds questions');
-  const out5End = out5Start >= 0 ? redflagMode.indexOf('```', out5Start) : -1;
-  const out5Lines = out5Start >= 0 && out5End > out5Start ? redflagMode.slice(out5Start, out5End).split('\n') : [];
-  const pgFacing = [...pgQuoteLines, ...out5Lines];
-  // Clause-directed only: requires an asserting subject+copula frame, so the
-  // template's own banned-examples list ('never "...discrimination occurred"')
-  // and statute descriptions ("prohibits...", "protected under...") never
-  // false-positive — the #2029 approach.
-  const pgAssertive = pgFacing.filter((l) =>
-    /(the interviewer|this question) (was|is|has been) (illegal|unlawful|discriminatory|discriminating|breaking the law)/i.test(l)
-  );
-  if (pgSection && pgQuoteLines.length >= 1 && out5Lines.length >= 1 && pgAssertive.length === 0) {
-    pass('protected-grounds report-facing templates state topic + legal context only — no clause-directed "was illegal"/"discrimination occurred" verdicts in blockquote or output block (#2030)');
-  } else {
-    fail(`protected-grounds phrasing discipline broken: ${pgAssertive.length ? `verdict-directed phrasing in rendered template: ${pgAssertive[0].trim().slice(0, 80)}` : 'expected a blockquote template in Step 2c and a "### Protected-grounds questions" output block in Step 5'} (#2030)`);
   }
 }
 

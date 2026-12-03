@@ -209,6 +209,19 @@ It reformulates your CV; it must never fabricate it. A check in code stops a PDF
 
 ## Quick Start
 
+### Grad-school applications (this fork)
+
+This fork finds, scores and tracks **fully funded, thesis-based MS programs**. It works for anyone: nothing about a specific person is built in. Everything about you lives in your own gitignored files.
+
+1. Clone this repo, run `npm install`, and open your AI CLI in it.
+2. Run `/career-ops`. On first run it asks for your CV (any format), then your transcript: put the PDF in `documents/diplomas/`. It proposes your CGPA, grading scale and key courses, and saves only what you confirm.
+3. Answer the grad questions: citizenship, field, research interests, target countries, tests taken, intake term, funding need. They go into the `grad:` block of `config/profile.yml` (documented in `config/profile.example.yml`).
+4. Paste a program, scholarship or lab URL to score it (`program`). Then draft a statement of purpose (`sop`) or a professor email (`professor`). Run `node closing-soon.mjs` to see upcoming deadlines.
+
+Nothing is ever sent or submitted for you.
+
+### Generic install
+
 **Fastest way, one command:**
 
 ```bash
@@ -286,11 +299,11 @@ Paste a job URL or description into your AI CLI. career-ops checks that a linked
 
 ### Asking for a mode
 
-| CLI | How you ask for `scan` |
+| CLI | How you ask for `program` |
 | --- | --- |
-| Claude Code, OpenCode, Antigravity CLI (`agy`), Grok Build CLI | `/career-ops scan` |
-| Pi | `/skill:career-ops scan` |
-| Codex, Qwen, Cursor, or any other supported CLI | Plain language: "Run the career-ops scan mode" |
+| Claude Code, OpenCode, Antigravity CLI (`agy`), Grok Build CLI | `/career-ops program` |
+| Pi | `/skill:career-ops program` |
+| Codex, Qwen, Cursor, or any other supported CLI | Plain language: "Run the career-ops program mode" |
 
 `/career-ops` with nothing after it shows the command menu in the CLIs that use it. Plain language works in every supported CLI. As a Claude Code plugin, the command is `/career-ops:career-ops`.
 
@@ -301,7 +314,9 @@ All of them share one router, `.agents/skills/career-ops/SKILL.md`, and the same
 | Command | What it does |
 | --- | --- |
 | *paste a URL or JD* | Full pipeline: liveness check (URLs only), A-G evaluation plus H at high scores, report, tailored CV (PDF by default), tracker row |
-| `scan` | Scan your portals for new postings and add them to the inbox (`data/pipeline.md`) |
+| `program` | Score a fully funded MS program, scholarship or lab page: gates, 1-5 score, report, tracker row |
+| `sop` | Draft a statement of purpose for a scored program |
+| `professor` | Draft a cold email to a professor (you send it) |
 | `pipeline` | Work through the URLs waiting in the inbox (the standard and premium tiers may skip obvious mismatches) |
 | `apply` | Fill an application form with you, field by field. It stops before Submit |
 | `tracker` | Where every application stands |
@@ -316,13 +331,9 @@ All of them share one router, `.agents/skills/career-ops/SKILL.md`, and the same
 
 | Command | What it does |
 | --- | --- |
-| [`scan`](modes/scan.md) | Scan portals and discover new offers |
-| [`discover`](modes/discover.md) | Resolve a list of company names to scannable ATS boards. Previews by default; adds them to `portals.yml` only with `--write` (zero-token) |
 | [`pipeline`](modes/pipeline.md) | Process pending URLs from the inbox (`data/pipeline.md`) |
 | [`capture`](modes/capture.md) | Record a posting in the inbox (plus its JD text when you have it) without evaluating it. For "save this for later" |
 | [`triage`](modes/triage.md) | Fast first-pass go/no-go score from `modes/_brief.md`, before a full evaluation (writes no files) |
-| [`batch`](modes/batch.md) | Evaluate many postings with headless workers (parallel with Claude, one at a time with other CLIs) |
-| [`titles`](modes/titles.md) | Suggest adjacent job titles from your CV to broaden the search |
 
 **Evaluate a role**
 
@@ -330,27 +341,20 @@ All of them share one router, `.agents/skills/career-ops/SKILL.md`, and the same
 | --- | --- |
 | *paste a URL or JD* | [Auto-pipeline](modes/auto-pipeline.md): evaluation + report + tailored CV (PDF by default) + tracker entry |
 | [`oferta`](modes/oferta.md) | Evaluation only, Blocks A to G plus H at high scores (no PDF) |
-| [`ofertas`](modes/ofertas.md) | Compare and rank several offers |
 | [`deep`](modes/deep.md) | Deep research prompt about the company |
-| [`eu-swe`](modes/regional/eu-swe.md) | Calibrate a European software-engineering application before CV, apply or interview |
 
 **Apply**
 
 | Command | What it does |
 | --- | --- |
 | [`pdf`](modes/pdf.md) | ATS-optimized CV as a PDF |
-| [`ats`](modes/ats.md) | ATS-friendliness check of a generated CV: score and fixable issues |
 | [`text`](modes/text.md) | Tailored CV as markdown (mirrors `cv.md`, no PDF) |
 | [`latex`](modes/latex.md) | Export the CV as LaTeX/Overleaf `.tex` |
 | [`latex-tex`](modes/latex-tex.md) | Tailor your own `resume.tex` in place (opt-in; `cv.md` stays the default) |
-| [`cover`](modes/cover.md) | Cover letter, from a pasted JD or an evaluated report (`cover {slug}`) |
 | [`program`](modes/program.md) | Score a fully funded MS program, scholarship or lab: gates, 1-5 score, report, tracker row |
 | [`sop`](modes/sop.md) | Statement of purpose for a scored program (draft, fact-checked, you approve) |
 | [`professor`](modes/professor.md) | Cold email to a professor tied to their recent papers (draft only; never sends) |
 | [`email`](modes/email.md) | Formal application email draft. Draft-only: never sends, submits or clicks |
-| [`proposal`](modes/proposal.md) | Job/Upwork proposal as markdown. Draft-only: never submits |
-| [`contacto`](modes/contacto.md) | Find the hiring manager, recruiter or a peer, and draft a LinkedIn message |
-| [`gambit`](modes/gambit.md) | Pitch a role a company has not posted: research an evidenced need, then draft the role, CV, cover letter and pitch. Draft-only: never sends |
 | [`apply`](modes/apply.md) | Live application assistant (Playwright from this checkout). Does not submit |
 
 **Interview**
@@ -361,7 +365,6 @@ All of them share one router, `.agents/skills/career-ops/SKILL.md`, and the same
 | [`interview/plan`](modes/interview/plan.md) | Time-blocked prep plan for an upcoming interview |
 | [`interview/practice`](modes/interview/practice.md) | Practice interview, one question at a time, with feedback |
 | [`interview/debrief`](modes/interview/debrief.md) | Post-interview debrief: close gaps, predict the next round |
-| [`interview-redflag`](modes/interview-redflag.md) | Analyze an employer's warning signs before you join |
 
 **After you apply**
 
@@ -371,7 +374,6 @@ All of them share one router, `.agents/skills/career-ops/SKILL.md`, and the same
 | [`followup`](modes/followup.md) | Follow-up cadence: flag overdue applications, generate drafts |
 | [`reply-watch`](modes/reply-watch.md) | Classify employer replies and suggest tracker updates |
 | [`outcome`](modes/outcome.md) | Record an application's outcome and archive its artifacts |
-| [`offer-prep`](modes/offer-prep.md) | Read a received offer or contract with you: clause walk and questions for a lawyer (not legal advice) |
 
 **Your profile and CV**
 
@@ -388,9 +390,6 @@ All of them share one router, `.agents/skills/career-ops/SKILL.md`, and the same
 
 | Command | What it does |
 | --- | --- |
-| [`patterns`](modes/patterns.md) | Analyze rejection patterns and improve targeting |
-| [`calibrate`](modes/calibrate.md) | Check whether your evaluation scores predict your real outcomes. Advisory: never changes scoring |
-| [`upskill`](modes/upskill.md) | Skill-gap analysis across your evaluated reports |
 | [`training`](modes/training.md) | Evaluate a course or certification against your North Star |
 | [`project`](modes/project.md) | Evaluate a portfolio project idea |
 | [`ideas`](modes/ideas.md) | Project and certification ideas (free & paid) to close a JD's skill gaps |

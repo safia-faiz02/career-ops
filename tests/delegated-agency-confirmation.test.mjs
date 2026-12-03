@@ -228,7 +228,7 @@ schedule
     }
   });
   check('parent modes retain pending items and require an explicit answer', () => {
-    for (const path of ['modes/_shared.md', 'modes/pipeline.md', 'modes/batch.md']) {
+    for (const path of ['modes/_shared.md', 'modes/pipeline.md']) {
       const source = read(path);
       assert.match(source, /needs_confirmation/);
       assert.match(source, /explicit answer/);

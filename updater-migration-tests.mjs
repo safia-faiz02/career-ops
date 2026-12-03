@@ -300,7 +300,7 @@ const requiredSystemPaths = [
   'modes/followup.md',
   'modes/interview.md',
   'modes/interview-prep.md',
-  'modes/patterns.md',
+  'modes/program.md',
   'modes/update.md',
   'modes/ar/',
   'modes/hi/',

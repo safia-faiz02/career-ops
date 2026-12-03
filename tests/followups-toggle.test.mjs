@@ -119,5 +119,5 @@ for (const c of cases) {
   const steps = apply.slice(apply.indexOf('If the candidate confirms that they submitted the application:')).split('\n\n')[0].split('\n').slice(1);
   const skipped = steps.map((s) => s.includes('follow_ups.enabled: false'));
   eq('apply.md: only the seeding step is skipped when follow-ups are off', skipped, [false, true, false, false]);
-  eq('apply.md: the contacto step still runs when follow-ups are off', /contacto.*even when `follow_ups\.enabled` is `false`/.test(steps[3]), true);
+  eq('apply.md: the professor-outreach step still runs when follow-ups are off', /professor.*even when `follow_ups\.enabled` is `false`/.test(steps[3]), true);
 }

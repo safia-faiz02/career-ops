@@ -86,7 +86,12 @@ FIRST. Then, per source type:
 - **CV** → experience entries, education, skills
 - **LinkedIn export** → certifications, endorsements, volunteer work,
   about-summary
-- **diplomas/transcripts** → verified degree names, dates, coursework
+- **diplomas/transcripts** → verified degree names, dates, coursework. For
+  grad applications, also propose `grad.cgpa`, `grad.cgpa_scale`,
+  `grad.min_passing_grade` (only if the transcript states it) and
+  `grad.key_courses` (course + grade) for `config/profile.yml`, as
+  `config/profile.example.yml` documents. Copy grades exactly; never convert
+  or round them.
 - **references** → referee quotes, competency language
 - **AI assistant export** (`ai-export/`) → numbered facts in the form
   `[N] CATEGORY | fact` with `when`, `evidence` and `confidence` lines. Each

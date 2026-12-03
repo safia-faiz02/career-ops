@@ -36,8 +36,3 @@ for (const rel of pipelineModes) {
 test('the pipeline mode stops once only items it left in Pending come back', () => {
   assert.match(readFileSync(join(MODES, 'pipeline.md'), 'utf-8'), /repeat until the search prints only items you left in Pending this run/);
 });
-
-test('the scan mode does not read its dedup sources whole', () => {
-  const src = readFileSync(join(MODES, 'scan.md'), 'utf-8');
-  assert.doesNotMatch(src, /\*\*Read (History|Dedup Sources)\*\*/);
-});

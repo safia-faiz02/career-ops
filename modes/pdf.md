@@ -164,9 +164,7 @@ The bullets above are the rules. `templates/ats-rules.yml` is the same rules as 
 
 **What the lint cannot catch** (also in the YAML, under `cannot_catch`): it reads a template's HTML, so nothing about the *rendered text layer* is in scope. Two measured classes sit entirely outside it, and both satisfy every bullet above — CSS `::before` generated content combined with `position:absolute` (the marker glyph never enters the text stream), and `letter-spacing` / `font-variant: small-caps` fragmenting a heading into separate glyph runs (`PROFESSIONAL SUMMARY` extracts as `P R O F E S S I O N A L S U M M A RY`). Catching those needs a rendered PDF and a text extractor; this project extracts with `pdftotext -layout`. A clean lint is not an ATS pass.
 
-**Optional parseability check:** after generating the HTML you can score it for ATS-friendliness with `node verify-ats.mjs {html-path}` (see `modes/ats.md`; `{html-path}` is the file Step 18 wrote, which for an application bundle is `cv/tailored/vNNN/cv.html`). This is deterministic, read-only, and advisory — it reports a 0-100 score plus concrete issues but never blocks generation (unlike the `verify-cv-facts.mjs` fact gate in Step 18).
-
-The `ats` mode also has an earlier, **payload**-level stage (`ats-payload.mjs`), which necessarily runs before the HTML exists and so before the step above. It is **not** a step of this pipeline — whether `pdf` should emit an ATS variant in the same pass is still open in #3202 — but if a user asks for the `ats` mode, read `modes/ats.md` for both stages rather than only the score.
+**Optional parseability check:** after generating the HTML you can score it for ATS-friendliness with `node verify-ats.mjs {html-path}` (`{html-path}` is the file Step 18 wrote, which for an application bundle is `cv/tailored/vNNN/cv.html`). This is deterministic, read-only, and advisory — it reports a 0-100 score plus concrete issues but never blocks generation (unlike the `verify-cv-facts.mjs` fact gate in Step 18).
 
 ## Recruiter Review Gates
 
@@ -452,32 +450,6 @@ d. Report: PDF path, file size, Canva design URL (for manual tweaking)
 - If text elements can't be mapped → warn user, show what was found, ask for manual mapping
 - If `find_and_replace_text` finds no matches → try broader substring matching
 - Always provide the Canva design URL so the user can edit manually if auto-edit fails
-
-## Cover Letter Sub-flow
-
-After generating the CV PDF, offer to generate a cover letter:
-
-```text
-CV PDF generated: output/{path}
-
-Want a cover letter for this role too?
-- Say "yes" or "cover letter" to generate one now
-- Or run `/career-ops cover {slug}` later
-```
-
-Apply `voice-dna.md` (if present) to the cover letter — full guardrail, conversational voice included (Tier 1 + Tier 2). The CV PDF itself stays Tier 1 only (formal ATS register). See `_writing.md` → Voice DNA.
-
-If the user says yes, run the full cover letter flow from `modes/cover.md` in slug mode:
-1. Load the existing `## Cover Letter Draft` from the evaluation report as a starting point
-2. Run company research (Step 3 of cover.md)
-3. Present keyword list for confirmation (Step 4)
-4. Surface any gaps (Step 5)
-5. Ask the four prompts: why / problems / approach / tone (Step 6)
-6. Draft in chat, wait for approval (Steps 7-8)
-7. Generate cover letter PDF via `node generate-cover-letter.mjs` (Step 9)
-8. Report both PDF paths
-
-Do not auto-generate the cover letter PDF without going through the interactive steps above.
 
 ## Post-generation
 

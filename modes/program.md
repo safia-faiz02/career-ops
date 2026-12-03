@@ -14,7 +14,7 @@ Grad-school mode. Scores one opportunity for a candidate who wants a **fully fun
 ```yaml
 grad:
   field: "..."                 # e.g. Machine Learning
-  nationality: PK
+  nationality: "..."          # ISO country code of citizenship, e.g. IN, NG, BR
   cgpa: 3.4
   cgpa_scale: 4.0
   min_passing_grade: 2.0       # on the same scale; used for the German conversion
@@ -41,7 +41,7 @@ Check each gate against the official page. If any gate fails, still write the re
 |---|---|
 | Funding | Not fully funded: tuition waiver only, partial award, self-funded, or loans. A competitive scholarship that fully funds the program passes, but say it is competitive. |
 | Thesis | Coursework-only. A thesis, research project or research-track option passes. |
-| Eligibility | Pakistani nationals (or the candidate's `grad.nationality`) are excluded, or the degree level or field is ineligible. |
+| Eligibility | Citizens of the candidate's `grad.nationality` are excluded (check both the eligible-country list and any excluded-country list), or the degree level or field is ineligible. |
 | Deadline | The deadline for the candidate's intake has passed and no later round exists. |
 | CGPA | The page states a hard minimum and `grad.cgpa` is below it on the same scale. |
 
@@ -49,7 +49,7 @@ Check each gate against the official page. If any gate fails, still write the re
 
 `German grade = 1 + 3 × (cgpa_scale − cgpa) / (cgpa_scale − min_passing_grade)`
 
-Example: 3.4 on a 4.0 scale with 2.0 passing gives 1 + 3 × 0.6 / 2.0 = 1.9. Label the result **estimate**: the university's own conversion (often uni-assist) decides. An unknown `min_passing_grade` means no conversion. Ask the candidate for it instead.
+Worked example (illustrative numbers): 3.4 on a 4.0 scale with 2.0 passing gives 1 + 3 × 0.6 / 2.0 = 1.9. Label the result **estimate**: the university's own conversion (often uni-assist) decides. An unknown `min_passing_grade` means no conversion. Ask the candidate for it instead.
 
 A requirement the page does not state is **unknown**, not a pass and not a fail. List each unknown in the report as a question to check with the program.
 

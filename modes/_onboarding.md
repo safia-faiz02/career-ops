@@ -31,6 +31,14 @@ If `cv.md` is missing, ask:
 
 Create `cv.md` from whatever they provide — clean markdown with standard sections (Summary, Experience, Projects, Education, Skills). The CV checks (`cv-title-check.mjs`, `verify-cv-structure.mjs`, `jd-skill-gap.mjs`) find jobs and skills by heading, so keep the shape `examples/cv-example.md` uses: an Experience section named `## Experience`, `## Work Experience`, `## Professional Experience`, `## Employment History` or `## Work History`; each job as `### Company — Location`, then a bold `**Title**` line, then a dates line; skills under a heading containing "Skills". Pandoc output converted from a .docx (`## **[Experience]{.smallcaps}**`, `---` dashes, trailing `\` hard breaks) is read too (#4879). `node doctor.mjs` warns when it cannot find the Experience section.
 
+Grad applicants often have little work history. Keep `## Experience` (internships, research assistantships and teaching assistantships count; an empty section with one line saying so is fine) and add `## Research`, `## Publications`, `## Thesis` or `## Awards` sections as the CV has them. Never invent an entry to fill a section.
+
+#### Step 1b: Transcript (recommended for grad applications)
+Ask:
+> "Do you have your transcript as a PDF? Put it in `documents/diplomas/` (any filename, e.g. `bachelor-transcript.pdf`) and I'll read it. You can also paste the grades here."
+
+Then follow `modes/intake.md` on that file. It proposes, with the source page for each, the degree name and dates, the CGPA and its scale, the minimum passing grade if the transcript states one, and the strongest relevant courses with grades. Write only what the user confirms: CGPA, scale, passing grade and courses go into the `grad:` block of `config/profile.yml` (written in Step 2), and the degree line goes into `cv.md` → Education. A scanned or image-only PDF cannot be read (no OCR): ask the user to paste the grades instead. Never estimate a grade.
+
 #### Step 2: Profile (required)
 If `node doctor.mjs --json` `warnings` says the data-root `.env` sets `CAREER_OPS_PROFILE`, do not copy the example profile. Ask the user to export that variable in the shell (or shell profile) that starts the agent, then restart the session from it, or to remove the line from `.env`. A shell export does not reach an agent session that is already running, so run doctor again only after that.
 
@@ -38,9 +46,12 @@ If `config/profile.yml` is missing or doctor lists it in `unpersonalized` with n
 > "I need a few details to personalize the system:
 > - Your full name and email
 > - Your location and timezone
-> - What roles are you targeting? (e.g., 'Senior Backend Engineer', 'AI Product Manager')
-> - Your salary target range and its currency
-> - How many years of professional experience do you have? (optional: the scanner can then skip postings whose stated minimum is out of reach, and how far you'd stretch above it)
+> - Your citizenship (programs and scholarships restrict eligibility by country)
+> - Your field and research interests (e.g., 'Machine Learning: robot learning, graph neural networks')
+> - The degree you want (e.g. fully funded, thesis-based MS) and the intake term (e.g. 'Fall 2027')
+> - The countries you would study in
+> - The English or other tests you have taken, with scores (IELTS, TOEFL, GRE...)
+> - The funding you need: your stipend target range and its currency, or just 'full funding'
 > - How much do you want to spend on model usage per evaluation? Three options:
 >   - **economy** — cheapest and fastest, good for scanning lots of offers quickly
 >   - **standard** — balanced cost and quality (default if you're not sure)
@@ -50,9 +61,10 @@ If `config/profile.yml` is missing or doctor lists it in `unpersonalized` with n
 
 Keep the answers for the writer in Step 3. Archetypes and targeting narrative go to `modes/_profile.md` or `config/profile.yml` — never `modes/_shared.md`.
 
-#### Step 3: Portals (recommended)
-If `portals.yml` is missing or doctor lists it in `unpersonalized` with no settings:
-> "I'll set up the job scanner with 180+ pre-configured companies. Want me to customize the search keywords for your target roles?"
+**Grad answers.** The writer only knows the job-search fields, so map them: `target_roles` is the degree and field (e.g. `"MS Machine Learning (thesis)"`), `compensation.target_range` is the funding need (e.g. `"full funding: tuition + stipend"`) with the local currency, and `archetypes` are the research areas. After the writer runs, replace the commented `# grad:` example in `config/profile.yml` with a real `grad:` block holding citizenship, field, research interests, intake, target countries, tests and funding (the keys the example documents), plus the transcript values the user confirmed in Step 1b. Leave out any field they did not give.
+
+#### Step 3: Portals (required file, unused by grad modes)
+`doctor.mjs` requires `portals.yml`, but the grad-school modes do not scan job boards. Do not ask the user about companies or job keywords. Write it with the writer in the same run as the profile, with `portals.positive` set to the field (e.g. `["Machine Learning"]`) and `countries` and `cities` left empty. The rules below cover the writer's portal fields in full.
 
 When the profile already has settings and only portals need setup, read the configured profile. Take the candidate's full name, email and location from `candidate`, salary target and currency from `compensation`, country and timezone from `location`, and the target roles from `target_roles.primary`. Ask only for required values that are missing. Combine those values with the portal answers in the JSON below. Use `--only portals` for a missing portal file or `--force --only portals` after confirming the existing file still has no settings.
 
@@ -80,9 +92,8 @@ JSON
   - When they name cities, pass the cities and leave `countries` empty, since a country in `always_allow` admits every city in it.
   - "Remote" and "Hybrid" are not places, and the writer refuses them, because an allow-list entry like that admits every country.
   - A posting labeled only "Remote" (no country) will not match a US `always_allow` / `allow` list. Tell the candidate that limitation during onboarding; do not add "Remote" as an unconditional country match. Titles that themselves signal remote work can still match on the title filter.
-- `candidate.years_of_experience` is optional. When they give it, also ask whether the scanner should check postings whose JD states a minimum above it, by how much they would stretch (default 1 year), and whether to mark those rows (the default) or drop them. A yes becomes `portals.experience_filter: { "stretch_years": 1 }` (add `"action": "drop"` only if they want those rows removed: a wrong drop silently costs a real job, a wrong label costs one glance). It reads each new posting's JD, marks (or with `drop`, removes) only a clearly stated minimum above the band, and keeps unclear or unread ones unmarked; it is independent of `skip_tiers`, which reads the title.
-- When `candidate.years_of_experience` is under 2 (or, when they gave none, `cv.md` shows under 2 years of work), or the archetypes they target are entry level (`level` Entry, Junior or Graduate), also ask whether every CV should fit on one page. A yes becomes `"cv": { "max_pages": 1 }`. Add `"strict_pages": true` only if they want a CV that runs over to fail rather than warn. Never set it without asking: with no answer, a CV may run to two pages.
-- `max_posting_age_days` defaults to 45. Tell them it also hides long-open roles on a company's own board. Set 0 only when they ask for older postings.
+- Leave out `candidate.years_of_experience` and `portals.experience_filter`: they only filter job postings.
+- Ask whether every CV should fit on one page only if the programs they target ask for it. A yes becomes `"cv": { "max_pages": 1 }`. Never set it without asking.
 - Contact fields they did not give are blanked, so the example person never reaches a CV.
 - Existing files are kept by default. For each YAML prerequisite that doctor still reports as empty or comments-only, rerun `node onboard-write.mjs --answers - --force --only profile` or `node onboard-write.mjs --answers - --force --only portals` with the same answers JSON on stdin. Recheck that specific file immediately before replacing it and keep it if settings have since been added. Use the same data-root and file overrides as doctor, so the writer repairs the configured file. Rerun `node doctor.mjs --json` to confirm setup. For an existing file with settings, use `--force` only when the user asks to redo its setup. `node onboard-write.mjs --help` shows every field.
 
@@ -113,14 +124,14 @@ If `data/applications.md` doesn't exist, create it:
 #### Step 5: Get to know the user (important for quality)
 
 After the basics, proactively ask for more context:
-> "The basics are ready. But the system works much better when it knows you well. Can you tell me more about:
-> - What makes you unique? What's your 'superpower' that other candidates don't have?
-> - What kind of work excites you? What drains you?
-> - Any deal-breakers? (e.g., no on-site, no startups under 20 people, no Java shops)
-> - Your best professional achievement — the one you'd lead with in an interview
-> - Any projects, articles, or case studies you've published?
+> "The basics are ready. The system works much better when it knows your research story. Can you tell me:
+> - Which research problem pulls you in, and what got you there?
+> - Your strongest project, thesis or paper, the one you'd lead an SOP with
+> - Any professors or labs you already have in mind?
+> - Any deal-breakers beyond full funding and a thesis? (e.g., no GRE, no programs in certain countries)
+> - What you want to do after the MS (PhD, industry research, ...)
 >
-> The more context you give me, the better I filter. Think of it as onboarding a recruiter — the first week I need to learn about you, then I become invaluable."
+> The more context you give me, the better I can match programs and write your SOP."
 
 Store insights in `config/profile.yml` (narrative), `modes/_profile.md`, or `article-digest.md` (proof points) — never in `modes/_shared.md`.
 
@@ -139,16 +150,15 @@ Then run `node doctor.mjs` once before you confirm. Mention a setup command only
 
 Then confirm:
 > "You're all set! You can now:
-> - Paste a job URL to evaluate it
-> - Run the scan entrypoint for your CLI to search portals: `/career-ops scan`, `/skill:career-ops scan` on Pi, or ask Codex to run `scan`
+> - Paste a program, scholarship or lab URL to score it (`/career-ops program`)
+> - Draft a statement of purpose (`/career-ops sop`) or a professor email (`/career-ops professor`)
+> - Add your transcript to `documents/diplomas/` and run `/career-ops intake` so CGPA and courses are on file
 > - Open the command menu for your CLI: `/career-ops`, `/skill:career-ops` on Pi, or ask Codex to show the available career-ops modes
 >
 > Everything is customizable — just ask me to change anything."
 
-Then suggest automation:
-> "Want me to scan for new offers automatically? I can set up a recurring scan every few days so you don't miss anything. Just say 'scan every 3 days' and I'll configure it."
-
-If the user accepts, use the `/loop` or `/schedule` skill (if available) to set up a recurring scan entrypoint for their CLI (`/career-ops scan`, `/skill:career-ops scan` on Pi, or the equivalent Codex prompt). If those aren't available, point them to [docs/AUTOMATION.md](../docs/AUTOMATION.md) for copy-paste cron / launchd / Windows Task Scheduler recipes plus a zero-token triage-to-shortlist prompt, or remind them to run the scan mode periodically.
+Then suggest the deadline check:
+> "Run `node closing-soon.mjs --summary --within 30` any time to see which program deadlines are coming up."
 
 ## When the data root is refused
 
