@@ -216,7 +216,7 @@ This fork finds, scores and tracks **fully funded, thesis-based MS programs**. I
 1. Clone this repo, run `npm install`, and open your AI CLI in it.
 2. Run `/career-ops`. On first run it asks for your CV (any format), then your transcript: put the PDF in `documents/diplomas/`. It proposes your CGPA, grading scale and key courses, and saves only what you confirm.
 3. Answer the grad questions: citizenship, field, research interests, target countries, tests taken, intake term, funding need. They go into the `grad:` block of `config/profile.yml` (documented in `config/profile.example.yml`).
-4. Paste a program, scholarship or lab URL to score it (`program`). Then draft a statement of purpose (`sop`) or a professor email (`professor`). Run `node closing-soon.mjs` to see upcoming deadlines.
+4. Run `find` to discover programs that match your profile, or paste a program, scholarship or lab URL to score it (`program`). Then draft a statement of purpose (`sop`) or a professor email (`professor`). Run `node closing-soon.mjs` to see upcoming deadlines.
 
 Nothing is ever sent or submitted for you.
 
@@ -314,6 +314,7 @@ All of them share one router, `.agents/skills/career-ops/SKILL.md`, and the same
 | Command | What it does |
 | --- | --- |
 | *paste a URL or JD* | Full pipeline: liveness check (URLs only), A-G evaluation plus H at high scores, report, tailored CV (PDF by default), tracker row |
+| `find` | Discover funded MS programs, scholarships and labs that match your grad profile |
 | `program` | Score a fully funded MS program, scholarship or lab page: gates, 1-5 score, report, tracker row |
 | `sop` | Draft a statement of purpose for a scored program |
 | `professor` | Draft a cold email to a professor (you send it) |
@@ -351,6 +352,7 @@ All of them share one router, `.agents/skills/career-ops/SKILL.md`, and the same
 | [`text`](modes/text.md) | Tailored CV as markdown (mirrors `cv.md`, no PDF) |
 | [`latex`](modes/latex.md) | Export the CV as LaTeX/Overleaf `.tex` |
 | [`latex-tex`](modes/latex-tex.md) | Tailor your own `resume.tex` in place (opt-in; `cv.md` stays the default) |
+| [`find`](modes/find.md) | Discover funded MS programs, scholarships and labs; lists leads in `data/program-leads.md` for you to pick |
 | [`program`](modes/program.md) | Score a fully funded MS program, scholarship or lab: gates, 1-5 score, report, tracker row |
 | [`sop`](modes/sop.md) | Statement of purpose for a scored program (draft, fact-checked, you approve) |
 | [`professor`](modes/professor.md) | Cold email to a professor tied to their recent papers (draft only; never sends) |

@@ -32,6 +32,7 @@ The main scripts and data files career-ops uses, with what each does. AGENTS.md 
 | `data/contacts.tsv` | Job-search contact list — recruiters/hiring managers/peers saved from `contacto` (user layer, gitignored third-party PII) |
 | `data/follow-ups.md` | Follow-up history tracker |
 | `data/pipeline.md` | Inbox of pending URLs |
+| `data/program-leads.md` | Grad fork: program, scholarship and lab leads written by `find`, with status `new`, `scored #N` or `dismissed` |
 | `data/salary-observations.tsv` | Append-only salary observation log (user layer) |
 | `data/scan-history.tsv` | Scanner dedup history |
 | `data/scan-runs.tsv` | Per-run scan counters (appended by `scan.mjs`, read by `stats.mjs`) |

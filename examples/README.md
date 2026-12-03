@@ -12,6 +12,7 @@ Reference files that demonstrate career-ops data formats and conventions. None o
 | `article-digest-example.md` | How to write `article-digest.md` -- compact proof points with hero metrics, architecture summaries, and key decisions per project |
 | `sample-report.md` | A complete evaluation report in the current format: the header with Decision, Legitimacy and Work Auth, Blocks A-H, Verdict (lead), Risk Summary, Score Evidence, keyword coverage, the archived JD and the `## Machine Summary` YAML |
 | `ats-normalization-test.md` | Regression fixture for `generate-pdf.mjs` Unicode normalization -- lists every problematic codepoint and its ASCII-safe replacement |
+| `grad-applicant/` | Grad-school fork: a research CV (Education with CGPA, Research, Publications, Teaching) and a profile with a filled `grad:` block, for a fictional MS applicant (Priya Example) |
 | `dual-track-engineer-instructor/` | Complete profile config for a candidate with two primary archetypes (engineer + instructor), including `cv.md`, `profile.yml`, and a README explaining when and how to use the dual-track pattern |
 
 ## Usage

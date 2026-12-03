@@ -24,6 +24,7 @@ table in `AGENTS.md` (mirrored in `CLAUDE.md`).
 | `latex.md` | `latex` | LaTeX/Overleaf CV export |
 | `latex-tex.md` | `latex-tex` | Tailor your own hand-maintained `.tex` CV in place (opt-in) |
 | `text.md` | `text` | Tailored markdown CV (no PDF) |
+| `find.md` | `find` | Discover funded MS programs, scholarships and labs (grad fork) |
 | `program.md` | `program` | Score a funded MS program, scholarship or lab (grad fork) |
 | `sop.md` | `sop` | Statement of purpose draft (grad fork) |
 | `professor.md` | `professor` | Professor cold email draft (grad fork) |

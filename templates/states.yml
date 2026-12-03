@@ -18,13 +18,13 @@ states:
   - id: evaluated
     label: Evaluated
     aliases: [evaluada, condicional, hold, evaluar, verificar, değerlendirildi, degerlendirildi, 已评估, 已評估, shortlisted]
-    description: Offer evaluated with report, pending decision
+    description: Offer or program evaluated with report, pending decision
     dashboard_group: evaluated
 
   - id: speculative
     label: Speculative
     aliases: [spec, gambit, contacted, "professor contacted", professor_contacted]
-    description: Create-a-role pitch in flight (no posting); pre-response
+    description: Professor cold email (grad fork) or create-a-role pitch in flight; pre-response
     dashboard_group: speculative
 
   - id: applied

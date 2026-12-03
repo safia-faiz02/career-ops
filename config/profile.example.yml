@@ -56,6 +56,11 @@ candidate:
 #   target_countries: ["Germany", "Canada"]
 #   intake: "Fall 2027"
 #   funding_required: full              # full = tuition + living stipend
+#   sources:                            # optional: your own portals for `find`
+#     - "https://example.edu/graduate/funded-ms"
+#   labs:                               # optional: lab pages `find` re-checks each run
+#     - url: "https://example.edu/~prof-lab/join"
+#       professor: "Prof. A. Placeholder"
 
 target_roles:
   # Your North Star roles — what you're optimizing for

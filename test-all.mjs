@@ -3660,7 +3660,7 @@ const expectedModes = [
   'apply.md', 'auto-pipeline.md', 'deep.md',
   'pipeline.md', 'project.md', 'tracker.md', 'training.md',
   'interview.md', 'latex.md', 'latex-tex.md', 'email.md', 'add.md',
-  'expand.md', 'program.md', 'sop.md', 'professor.md',
+  'expand.md', 'find.md', 'program.md', 'sop.md', 'professor.md',
 ];
 
 for (const mode of expectedModes) {

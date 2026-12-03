@@ -1,0 +1,56 @@
+# Career-Ops Profile -- Grad Applicant Example
+#
+# Fictional persona. Shows a filled profile for the grad-school fork: a
+# final-year undergraduate looking for a fully funded, thesis-based MS.
+# The job-search keys (target_roles, compensation) are mapped to grad
+# meanings, as modes/_onboarding.md Step 2 describes.
+#
+# Copy this file to config/profile.yml and replace every value with your own.
+
+candidate:
+  full_name: "Priya Example"
+  email: "priya@example.com"
+  location: "Example City"
+  github: "github.com/priya-example"
+
+target_roles:
+  primary:
+    - "MS Robotics (thesis)"
+    - "MS Computer Science, research track"
+  archetypes:
+    - name: "Robot learning"
+      level: "MS"
+      fit: "primary"
+    - name: "Reinforcement learning"
+      level: "MS"
+      fit: "secondary"
+
+narrative:
+  headline: "Undergraduate researcher in robot learning"
+  superpowers:
+    - "Built and ran the lab's simulation pipeline end to end"
+    - "First-author workshop paper as an undergraduate"
+
+compensation:
+  target_range: "full funding: tuition + living stipend"
+  currency: "EUR"
+
+location:
+  country: "Example Country"
+  timezone: "UTC+0"
+
+grad:
+  degree_target: "MS (thesis)"
+  field: "Robotics"
+  research_interests: ["robot learning", "reinforcement learning", "sim-to-real transfer"]
+  nationality: "XX"                 # ISO code of citizenship
+  cgpa: 3.62
+  cgpa_scale: 4.0
+  min_passing_grade: 2.0
+  key_courses: ["Linear Algebra (A)", "Machine Learning (A)", "Control Systems (A)", "Robotics (B+)"]
+  tests: { IELTS: 7.5 }
+  target_countries: ["Germany", "South Korea", "Canada"]
+  intake: "Fall 2027"
+  funding_required: full
+  sources:
+    - "https://example.edu/graduate/funded-ms"

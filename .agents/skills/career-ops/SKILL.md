@@ -3,7 +3,7 @@ name: career-ops
 description: "Open-source AI job search agent -- evaluate offers, generate CVs, scan portals, track applications. Use when the user pastes a job URL or JD, asks to scan portals, generate a CV/PDF, track applications, prepare for interviews, draft outreach/emails, or run any career-ops mode."
 arguments: mode
 user-invocable: true
-argument-hint: "[deep | pdf | text | latex | latex-tex | email | add | expand | oferta | apply | capture | triage | tracker | agent-inbox | pipeline | training | project | ideas | interview-prep | interview | master-profile | intake | retro | interview/plan | interview/practice | interview/debrief | followup | reply-watch | outcome | update | program | sop | professor]"
+argument-hint: "[deep | pdf | text | latex | latex-tex | email | add | expand | oferta | apply | capture | triage | tracker | agent-inbox | pipeline | training | project | ideas | interview-prep | interview | master-profile | intake | retro | interview/plan | interview/practice | interview/debrief | followup | reply-watch | outcome | update | find | program | sop | professor]"
 license: MIT
 ---
 
@@ -89,6 +89,7 @@ Determine the mode from `$mode`:
 | `reply-watch` | `reply-watch` |
 | `outcome` | `outcome` |
 | `update` | `update` |
+| `find` | `find` |
 | `program` | `program` |
 | `sop` | `sop` |
 | `professor` | `professor` |
@@ -192,6 +193,7 @@ Available commands:
   /career-ops update    → Update career-ops system files with diff preview + compat check
 
 Grad school:
+  /career-ops find      → Discover funded MS programs, scholarships and labs matching your grad profile (lists leads; you pick)
   /career-ops program   → Score a funded MS program / scholarship / lab (gates + 1-5 score + report + tracker)
   /career-ops sop       → Statement of purpose draft for a scored program (draft, fact-checked, you approve)
   /career-ops professor → Professor cold email tied to their recent papers (draft-only; never sends)
@@ -222,7 +224,7 @@ Applies to: `auto-pipeline`, `oferta`, `pdf`, `text`, `apply`, `pipeline`
 
 Read `modes/_profile.md` (if exists) + `modes/_custom.md` (if exists) + `modes/{mode}.md`
 
-Applies to: `tracker`, `agent-inbox`, `deep`, `interview-prep`, `interview`, `master-profile`, `interview/plan`, `interview/practice`, `interview/debrief`, `latex`, `latex-tex`, `training`, `project`, `ideas`, `followup`, `reply-watch`, `outcome`, `email`, `add`, `intake`, `retro`, `expand`, `update`, `program`, `sop`, `professor`
+Applies to: `tracker`, `agent-inbox`, `deep`, `interview-prep`, `interview`, `master-profile`, `interview/plan`, `interview/practice`, `interview/debrief`, `latex`, `latex-tex`, `training`, `project`, `ideas`, `followup`, `reply-watch`, `outcome`, `email`, `add`, `intake`, `retro`, `expand`, `update`, `find`, `program`, `sop`, `professor`
 
 ### Modes that load only their mode file
 

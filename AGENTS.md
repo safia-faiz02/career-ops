@@ -1,4 +1,4 @@
-# career-ops: open-source AI job search agent
+# career-ops (grad-school fork): AI assistant for funded MS applications
 
 ## Data Contract (CRITICAL)
 
@@ -81,7 +81,7 @@ If yes → `node update-system.mjs apply --confirm`. If no → `node update-syst
 
 ## What is career-ops
 
-AI-powered, CLI-agnostic job search automation: pipeline tracking, offer evaluation, CV generation, portal scanning, batch processing. Runs on any AI coding CLI following the [open agent skill standard](https://agentskills.io) (`docs/SUPPORTED_CLIS.md` lists them). Legacy Gemini API evaluation remains via `gemini-eval.mjs`.
+This fork is an AI assistant for **fully funded, thesis-based MS applications**: find programs (`find`), score them (`program`), contact professors (`professor`), write the SOP (`sop`), apply (`apply`) and track every stage. It is built on career-ops, AI-powered, CLI-agnostic job search automation, and keeps its tracker, CV generation and fact checks; the job-posting rules below apply to program pages too. Runs on any AI coding CLI following the [open agent skill standard](https://agentskills.io) (`docs/SUPPORTED_CLIS.md` lists them). Legacy Gemini API evaluation remains via `gemini-eval.mjs`.
 
 ### CLI invocation
 
@@ -181,6 +181,7 @@ language:
 | Wants to update the system | `update` |
 | Wants to queue a request for later / check the inbox between sessions | `agent-inbox` |
 | Wants to add a finished project, paper, or role to the CV | `add`: confirm-before-write |
+| Wants funded MS programs, scholarships or labs found | `find`: lists leads; scores only what the user picks |
 | Wants a funded MS program, scholarship or lab scored | `program` |
 | Wants a statement of purpose for a program | `sop`: draft, fact-checked |
 | Wants a cold email to a professor | `professor`: draft only; never sends |
@@ -191,8 +192,8 @@ language:
 
 - **NEVER submit an application without the user reviewing it first.** Fill forms, draft answers, generate PDFs, but always STOP before clicking Submit/Send/Apply. The user makes the final call.
 - **Strongly discourage low-fit applications.** Below 4.0/5, explicitly recommend against applying; only proceed if the user has a specific reason to override.
-- **Quality over speed.** A well-targeted application to 5 companies beats a generic blast to 50.
-- **Respect recruiters' time.** Only send what's worth reading.
+- **Quality over speed.** A well-targeted application to 5 programs beats a generic blast to 50.
+- **Respect recruiters' and professors' time.** Only send what's worth reading.
 
 ## Apply scope
 
@@ -281,4 +282,4 @@ A new tracker row is one TSV file per evaluation at `{DATA_ROOT}/batch/tracker-a
 
 **Source of truth:** `templates/states.yml`, which describes each state. `set-status.mjs` accepts only these, and `verify-pipeline.mjs` flags a status that is not one of them, including one with bold, a date or a note attached:
 
-`Evaluated`, `Speculative` (a create-a-role gambit pitch in flight, no posting yet), `Applied`, `Responded`, `Assessment`, `Interview`, `Offer`, `Hired`, `Rejected`, `Discarded` (by the candidate, or the offer closed), `SKIP` (doesn't fit, don't apply).
+`Evaluated`, `Speculative` (grad fork: a professor cold email in flight), `Applied`, `Responded`, `Assessment`, `Interview`, `Offer`, `Hired`, `Rejected`, `Discarded` (by the candidate, or the offer closed), `SKIP` (doesn't fit, don't apply).
